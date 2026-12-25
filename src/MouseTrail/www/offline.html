@@ -1,1 +1,34 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open MouseTrail</title><style>body{font:18px/1.6 system-ui;background:#10151d;color:#e8edf4;max-width:600px;margin:12vh auto;padding:24px}h1{color:#91edc1}button{font:inherit;padding:12px 20px;background:#91edc1;border:0;border-radius:8px;cursor:pointer}</style><h1>Start your Windows tracker</h1><p>Open <strong>MouseTrail.exe</strong> from the extracted download to connect to your saved history and resume tracking.</p><p>The browser app needs the Windows tracker running on this PC.</p><button onclick="location.reload()">Reconnect</button></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Open MouseTrail</title>
+  <meta name="theme-color" content="#050a12">
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;min-block-size:100dvh;display:grid;place-items:center;padding:24px;font:16px/1.6 'Bahnschrift','Segoe UI',system-ui,sans-serif;background:#050a12;background-image:radial-gradient(ellipse 65% 45% at 50% 0%,rgba(34,243,255,.14),transparent 70%),linear-gradient(to right,rgba(34,243,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(34,243,255,.05) 1px,transparent 1px);background-size:auto,42px 42px,42px 42px;color:#e8f5ff}
+    main{position:relative;max-inline-size:560px;inline-size:100%;padding:28px 30px;background:linear-gradient(180deg,#0b1726,#08121f);border:1px solid #1b445c;box-shadow:0 16px 40px rgba(0,0,0,.48)}
+    main::before,main::after{content:'';position:absolute;inline-size:16px;block-size:16px;border-color:#22f3ff;border-style:solid;pointer-events:none}
+    main::before{inset-block-start:-1px;inset-inline-start:-1px;border-width:2px 0 0 2px}
+    main::after{inset-block-end:-1px;inset-inline-end:-1px;border-width:0 2px 2px 0}
+    .tag{font:700 11px/1 'Cascadia Mono',Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#ffb830;display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid rgba(255,184,48,.5);background:rgba(255,184,48,.08)}
+    h1{margin:16px 0 8px;font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:#e8f5ff}
+    p{margin:0 0 14px;color:#8cb0cc}
+    strong{color:#22f3ff}
+    button{font:700 13px/1 'Cascadia Mono',Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;padding:12px 22px;background:linear-gradient(135deg,#22f3ff,#1df2a4);color:#04141d;border:1px solid #22f3ff;border-radius:3px;cursor:pointer}
+    button:hover{filter:brightness(1.1)}
+    button:focus-visible{outline:3px solid #22f3ff;outline-offset:3px}
+    @media (forced-colors:active){main,button,.tag{border:1px solid CanvasText;box-shadow:none}main::before,main::after{display:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="tag">● Link Offline // Service Required</div>
+    <h1>Start your Windows tracker</h1>
+    <p>Open <strong>MouseTrail.exe</strong> from your install folder or Start menu to connect to your saved history and resume live cursor telemetry.</p>
+    <p>The browser dashboard communicates locally with the Windows tracker running on this PC.</p>
+    <button type="button" onclick="location.reload()">Reconnect</button>
+  </main>
+</body>
+</html>

@@ -24,10 +24,12 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$source = [IO.Path]::GetFullPath($SourcePath).TrimEnd('\')
-$destination = [IO.Path]::GetFullPath($PhysicalPath).TrimEnd('\')
-if ($destination -eq [IO.Path]::GetPathRoot($destination).TrimEnd('\')) { throw 'Choose a dedicated subdirectory, not a drive root.' }
-if ($destination -eq $source -or $destination.StartsWith($source+'\',[StringComparison]::OrdinalIgnoreCase) -or $source.StartsWith($destination+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Source and website directories must not overlap.' }
+$sep = [IO.Path]::DirectorySeparatorChar
+$source = [IO.Path]::GetFullPath($SourcePath).TrimEnd('\', '/')
+$fullDestination = [IO.Path]::GetFullPath($PhysicalPath)
+$destination = $fullDestination.TrimEnd('\', '/')
+if ($destination -eq [IO.Path]::GetPathRoot($fullDestination).TrimEnd('\', '/')) { throw 'Choose a dedicated subdirectory, not a drive root.' }
+if ($destination -eq $source -or $destination.StartsWith($source + $sep, [StringComparison]::OrdinalIgnoreCase) -or $source.StartsWith($destination + $sep, [StringComparison]::OrdinalIgnoreCase)) { throw 'Source and website directories must not overlap.' }
 if ($IPAddress -ne '*') { [void][Net.IPAddress]::Parse($IPAddress) }
 foreach ($required in @('index.html','web.config','MouseTrail.application')) {
     if (-not (Test-Path -LiteralPath (Join-Path $source $required))) { throw "Publish the release first. Missing $required." }
@@ -59,7 +61,7 @@ if ($InstallIis) {
 Import-Module WebAdministration -ErrorAction Stop
 $existingSite = Get-Website -Name $SiteName -ErrorAction SilentlyContinue
 if ($existingSite -and -not (Test-Path -LiteralPath $marker)) { throw 'This IIS site was not created by the MouseTrail installer. Choose a new site name.' }
-if ($existingSite -and [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables($existingSite.physicalPath)).TrimEnd('\') -ne $destination) { throw 'An IIS site with this name already uses another directory.' }
+if ($existingSite -and [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables($existingSite.physicalPath)).TrimEnd('\', '/') -ne $destination) { throw 'An IIS site with this name already uses another directory.' }
 $binding = '{0}:{1}:{2}' -f $IPAddress,$Port,$DnsName
 foreach ($site in Get-Website) {
     foreach ($entry in $site.bindings.Collection) {

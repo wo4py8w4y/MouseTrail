@@ -46,10 +46,14 @@ PowerShell window, copying the setup command, and checking the result.
 
 ## What is working
 
-- Live distance, speed, sampling-time and movement graphs.
-- XY acceleration crosshair and scrolling telemetry console.
-- Session history, calibration and CSV export.
-- Four colour themes and separate named instances.
+- Cyberpunk Telemetry Matrix HUD with tri-gauge velocity/polling/step cluster.
+- Holographic isometric spatial cursor trajectory viewport with live callouts.
+- Smooth gradient velocity, step-impulse, and sample-interval waveforms plus dual-axis dynamics chart.
+- 8-way polar compass radar, tactical XY acceleration crosshair, and activity progress ring.
+- Diagnostics LED matrix, structured live equation engine, and scrolling telemetry console.
+- Full-width segmented spectral displacement histogram and live LED ratio bars.
+- Responsive session history table, calibration, and CSV export.
+- Five colour themes (Cyberpunk Matrix, Amber Overdrive, Cryo Lab, Synthwave Violet, Midnight Mint) and separate named instances.
 - Self-contained Windows executable.
 - Separate IIS site, configurable ports, application-pool permissions and HTTPS setup.
 - ClickOnce download files with startup update checks.

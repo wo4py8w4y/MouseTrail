@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Redesigned the dashboard, offline page, app icons, and ClickOnce landing page
+  in a Cyberpunk Telemetry Matrix HUD aesthetic with five colour themes
+  (Cyberpunk Matrix default, Amber Overdrive, Cryo Lab, Synthwave Violet, and
+  Midnight Mint).
+- Upgraded telemetry visualizations: tri-gauge cluster (poll rate, velocity with
+  outer LED wings and peak marker, step distance), isometric holographic cursor
+  trajectory viewport, smooth gradient waveforms, dual-axis velocity/average/|accel|
+  dynamics chart, 8-way polar compass radar, tactical XY acceleration crosshair,
+  segmented LED power stacks, polling reactor ring, diagnostics matrix,
+  structured equation engine, and 8-band segmented spectral histogram.
+- Extracted HUD styles and telemetry rendering into `hud.css` and `telemetry.js`
+  and bumped the service worker shell cache to `mousetrail-shell-v2`.
 - Rewrote getting-started and IIS deployment instructions as numbered steps.
 - Added explicit one-process PowerShell execution-policy commands.
 - Added a project-local Pester runner with deployment and packaged-app tests.

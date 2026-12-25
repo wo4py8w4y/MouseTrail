@@ -41,6 +41,7 @@ app.Use(async (context, next) =>
 });
 app.MapGet("/", () => Results.Content(File.ReadAllText(Path.Combine(webRoot, "index.html")).Replace("__TOKEN__", token).Replace("__PROFILE__", profile), "text/html"));
 foreach (var asset in new Dictionary<string, string> {
+    ["hud.css"] = "text/css; charset=utf-8", ["telemetry.js"] = "text/javascript; charset=utf-8",
     ["manifest.webmanifest"] = "application/manifest+json", ["sw.js"] = "text/javascript",
     ["offline.html"] = "text/html", ["icon-192.png"] = "image/png", ["icon-512.png"] = "image/png" })
 {

@@ -227,7 +227,7 @@ jobs:
             "- **Cyberpunk Telemetry Matrix HUD v2.0** with five themes (Cyberpunk Matrix, Amber Overdrive, Cryo Lab, Synthwave Violet, Midnight Mint)",
             "- Tri-gauge cluster, holographic isometric cursor trajectory viewport, smooth gradient waveforms, dual-axis velocity/average/|accel| dynamics chart, 8-way polar compass radar, tactical XY acceleration crosshair, diagnostics matrix, live equation engine, and 8-band segmented spectral histogram",
             "- **IIS/ClickOnce ``$($env:RELEASE_VERSION)`` site (``MouseTrail-IIS.zip``)** built natively on Windows with ``dotnet-mage`` launcher, verified manifests and SHA-256 hashes, deployment/certificate scripts, source, ``tools/``, and ``Stream-MouseTrail.ps1``",
-            "- **Standalone Windows x64 app (``$($env:WIN_ZIP_NAME)``)** — self-contained .NET 10 runtime; extract and run ``MouseTrail.exe`` with ``www/`` beside it",
+            "- **Standalone Windows x64 app (``$($env:WIN_ZIP_NAME)``)** - self-contained .NET 10 runtime; extract and run ``MouseTrail.exe`` with ``www/`` beside it",
             "- **Hosted Live Web HUD & HTTPS/SSE Relay** at https://mousedistance.cloud.run/ (embeddable in Google Sites via ``/?embed=1`` or live Windows stream channels)",
             "- **``Stream-MouseTrail.ps1``** (PowerShell 5.1 bridge) to stream local ``MouseTrail.exe`` telemetry into https://mousedistance.cloud.run/",
             "- SHA-256 checksum files (``.sha256``) for both ZIP archives",
@@ -257,9 +257,17 @@ jobs:
             "release-out/$($env:WIN_ZIP_NAME).sha256"
           )
 
-          gh release view $env:RELEASE_TAG 2>$null | Out-Null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:RELEASE_TAG @assets --clobber
+          $releaseExists = $false
+          $prevEap = $ErrorActionPreference
+          try {
+            $ErrorActionPreference = 'Continue'
+            & gh release view $env:RELEASE_TAG 2>$null | Out-Null
+            $releaseExists = ($LASTEXITCODE -eq 0)
+          } finally {
+            $ErrorActionPreference = $prevEap
+          }
+          if ($releaseExists) {
+            & gh release upload $env:RELEASE_TAG @assets --clobber
           } else {
             $argsList = @('release', 'create', $env:RELEASE_TAG) + $assets + @('--title', $env:RELEASE_TITLE, '--notes-file', $notesFile)
             if ($env:GITHUB_REF_TYPE -ne 'tag') {

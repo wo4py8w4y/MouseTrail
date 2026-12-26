@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MouseTrail · Cyberpunk Telemetry Matrix</title>
+  <meta name="description" content="Real-time browser and incoming-stream cursor telemetry HUD with live kinematic waveforms, polar compass radar, acceleration crosshair, holographic spatial trail, and session history.">
+  <meta name="theme-color" content="#050a12">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./hud.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-telemetry">Skip to telemetry dashboard</a>
+
+  <div class="hud-shell">
+    <header class="hud-header">
+      <div class="header-left">
+        <div class="brand-row">
+          <h1>MouseTrail</h1>
+          <span class="hud-tag">// HUD-SYS v2.0</span>
+        </div>
+        <div class="meta-line">
+          <span id="hud-clock">SYNC --:--:--</span>
+          <span class="meta-sep" aria-hidden="true">//</span>
+          <span>PROFILE: <strong id="profile-name">WEB-HUD</strong></span>
+          <span class="meta-sep" aria-hidden="true">//</span>
+          <span id="link-sync">WEB · STANDBY</span>
+        </div>
+      </div>
+
+      <div class="header-plaque" aria-hidden="true">
+        <div class="plaque-title">Operational Telemetry · Cursor Matrix</div>
+        <div class="plaque-sub" id="protocol-sub">Unit Protocol: MT-WEB // 20 Hz Live</div>
+      </div>
+
+      <div class="header-controls">
+        <label class="theme-picker" for="theme">
+          <span>Theme</span>
+          <select id="theme">
+            <option value="cyberpunk">Cyberpunk Matrix</option>
+            <option value="amber">Amber Overdrive</option>
+            <option value="cyan">Cryo Lab</option>
+            <option value="violet">Synthwave Violet</option>
+            <option value="midnight">Midnight Mint</option>
+          </select>
+        </label>
+        <button id="open-stream" type="button" class="ghost" command="show-modal" commandfor="stream-dialog">Data Stream</button>
+        <a class="hud-link header-download" href="https://github.com/wo4py8w4y/MouseTrail/releases/tag/v2.0.0-preview" target="_blank" rel="noopener noreferrer">Windows App ↗</a>
+        <span class="status-badge" id="status" data-state="paused"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Initializing…</span></span>
+      </div>
+    </header>
+
+    <main id="main-telemetry" class="command-deck">
+      <!-- Left Column Top: Kinematic Telemetry -->
+      <section class="hud-panel panel-l1" aria-labelledby="l1-heading">
+        <div class="panel-head">
+          <h2 id="l1-heading">Kinematic Telemetry</h2>
+          <span class="panel-code">CH-01 // LIVE</span>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Velocity Waveform</h3>
+            <span class="sub-meta" id="speed-meta">0 px/s</span>
+          </div>
+          <div class="plot-box">
+            <svg id="speed-chart" viewBox="0 0 480 155" role="img" aria-label="Cursor speed over recent 12 seconds"></svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Step Distance Impulse</h3>
+            <span class="sub-meta" id="step-meta">0.0 px</span>
+          </div>
+          <div class="plot-box">
+            <svg id="step-chart" viewBox="0 0 480 125" role="img" aria-label="Cursor displacement per sample over recent 12 seconds"></svg>
+          </div>
+        </div>
+
+        <div class="activity-cluster">
+          <div class="progress-ring-wrapper">
+            <progress id="activity-ring" class="progress-ring" value="0" max="100" aria-label="Moving time percentage" aria-valuetext="0% moving"></progress>
+            <div class="progress-ring-content" aria-hidden="true">
+              <span class="ring-kicker">Active</span>
+              <span class="ring-pct" id="activity-pct">0.0%</span>
+            </div>
+          </div>
+
+          <div class="load-meters">
+            <div class="meter-row">
+              <div class="meter-labels"><span>Velocity Load</span><b id="bar-vel-val">0%</b></div>
+              <div class="meter-track"><div class="meter-fill" id="bar-vel"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-labels"><span>Step Impulse</span><b id="bar-step-val">0%</b></div>
+              <div class="meter-track"><div class="meter-fill warn-grad" id="bar-step"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-labels"><span>Poll Stability</span><b id="bar-poll-val">0%</b></div>
+              <div class="meter-track"><div class="meter-fill cool-grad" id="bar-poll"></div></div>
+            </div>
+            <div class="activity-readout" id="activity-value">0.0% moving · 100.0% stationary</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Hero Stage: Tri-Gauges, Controls, Holographic Trail & KPI Strip -->
+      <section class="hud-panel hero-stage" aria-labelledby="hero-heading">
+        <h2 id="hero-heading" class="sr-only">Core Telemetry Stage</h2>
+
+        <div class="tri-gauges">
+          <div class="gauge-slot">
+            <svg id="poll-dial" viewBox="0 0 150 150" role="img" aria-label="Sample rate gauge in Hertz"></svg>
+            <div class="gauge-caption">Core Freq · <span id="sample-rate">0.0</span> Hz</div>
+          </div>
+          <div class="gauge-slot">
+            <svg id="master-gauge" viewBox="0 0 340 270" role="img" aria-label="Instantaneous cursor velocity gauge"></svg>
+          </div>
+          <div class="gauge-slot">
+            <svg id="step-dial" viewBox="0 0 150 150" role="img" aria-label="Instantaneous step distance gauge"></svg>
+            <div class="gauge-caption">Step Vector · px</div>
+          </div>
+        </div>
+
+        <div class="hero-bar">
+          <div class="hero-distance">
+            <div class="hero-kicker">Current Session · Cursor Distance</div>
+            <div class="hero-number"><span id="pixels">0</span><small>px</small></div>
+            <p class="hero-physical" id="physical">Estimated screen distance · 0.00 m</p>
+          </div>
+          <div class="hero-actions">
+            <button class="primary" id="start" type="button">Start tracking</button>
+            <button id="pause" type="button" class="ghost" disabled>Pause &amp; save</button>
+            <button id="new" type="button" class="ghost warn">Finish session</button>
+          </div>
+        </div>
+
+        <div class="holo-wrap">
+          <div class="holo-head">
+            <span class="holo-title">Holographic Spatial Trajectory</span>
+            <span class="holo-sub" id="trail-meta">Awaiting cursor coordinates</span>
+          </div>
+          <svg id="trail-viewport" viewBox="0 0 560 250" role="img" aria-label="Isometric holographic projection of recent cursor trajectory"></svg>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-cell" data-tone="cyan">
+            <span class="kpi-label">Tracking Time</span>
+            <span class="kpi-val" id="duration">00:00:00</span>
+          </div>
+          <div class="kpi-cell" data-tone="emerald">
+            <span class="kpi-label">Average Speed</span>
+            <span class="kpi-val"><span id="speed">0</span> <small>px/s</small></span>
+          </div>
+          <div class="kpi-cell" data-tone="magenta">
+            <span class="kpi-label">Peak Speed</span>
+            <span class="kpi-val"><span id="peak-speed">0</span> <small>px/s</small></span>
+          </div>
+          <div class="kpi-cell" data-tone="amber">
+            <span class="kpi-label">Lifetime Dist.</span>
+            <span class="kpi-val"><span id="lifetime">0</span> <small>px</small></span>
+          </div>
+          <div class="kpi-cell" data-tone="violet">
+            <span class="kpi-label">Move Samples</span>
+            <span class="kpi-val" id="sample-total">0</span>
+          </div>
+          <div class="kpi-cell" data-tone="cyan">
+            <span class="kpi-label">Largest Step</span>
+            <span class="kpi-val"><span id="max-step">0.00</span> <small>px</small></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column Top: Timing & Equation Engine -->
+      <section class="hud-panel panel-r1" aria-labelledby="r1-heading">
+        <div class="panel-head">
+          <h2 id="r1-heading">Timing &amp; Equation Engine</h2>
+          <span class="panel-code">CH-02 // MATH</span>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="sub-card">
+            <div class="sub-head"><h3>Telemetry Stacks</h3></div>
+            <svg id="power-bars" viewBox="0 0 190 132" role="img" aria-label="Segmented telemetry meters for active ratio, peak velocity ratio, and sample rate"></svg>
+          </div>
+          <div class="sub-card">
+            <div class="sub-head"><h3>Poll Reactor</h3></div>
+            <svg id="poll-reactor" viewBox="0 0 150 132" role="img" aria-label="Polling interval reactor ring showing milliseconds per sample"></svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Sample Interval Jitter</h3>
+            <span class="sub-meta" id="timing-meta">nominal 50.0 ms</span>
+          </div>
+          <div class="plot-box">
+            <svg id="timing-chart" viewBox="0 0 480 130" role="img" aria-label="Sample interval milliseconds over recent time"></svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="sub-head"><h3>Live Equation Engine</h3></div>
+          <div class="equation-box" id="equations">Awaiting cursor samples…</div>
+        </div>
+      </section>
+
+      <!-- Left Column Bottom: Velocity & Vector Dynamics -->
+      <section class="hud-panel panel-l2" aria-labelledby="l2-heading">
+        <div class="panel-head">
+          <h2 id="l2-heading">Velocity &amp; Vector Dynamics</h2>
+          <span class="panel-code">VEC-03 // XY</span>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Velocity / Avg / |Accel|</h3>
+            <span class="sub-meta">12s dual-axis</span>
+          </div>
+          <div class="plot-box">
+            <svg id="dynamics-chart" viewBox="0 0 480 185" role="img" aria-label="Dual-axis chart comparing velocity, rolling average velocity, and acceleration magnitude"></svg>
+          </div>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="sub-card">
+            <div class="sub-head"><h3>Compass Radar</h3></div>
+            <svg id="directions" viewBox="0 0 240 240" role="img" aria-label="Polar compass radar showing movement counts across 8 directions"></svg>
+            <div class="sub-readout" id="dir-readout">No directional samples</div>
+          </div>
+          <div class="sub-card">
+            <div class="sub-head"><h3>Accel Crosshair</h3></div>
+            <svg id="acceleration" viewBox="0 0 240 240" role="img" aria-label="Horizontal and vertical acceleration vector crosshair"></svg>
+            <div class="sub-readout" id="accel-values">aₓ = 0 · aᵧ = 0 px/s²</div>
+          </div>
+        </div>
+        <p class="muted-note">Positive X points right; positive Y points up. Acceleration uses consecutive midpoint velocity differences (last 3 s, symmetric auto-scale).</p>
+      </section>
+
+      <!-- Right Column Bottom: System Diagnostics & Console -->
+      <section class="hud-panel panel-r2" aria-labelledby="r2-heading">
+        <div class="panel-head">
+          <h2 id="r2-heading">System Diagnostics &amp; Feed</h2>
+          <span class="panel-code">SYS-04 // LOG</span>
+        </div>
+
+        <div class="diag-matrix" id="diag-matrix" aria-label="System diagnostic status indicators"></div>
+
+        <div class="notice-bar" id="notice" role="status" aria-live="polite"></div>
+
+        <div>
+          <div class="console-head">
+            <h3 style="margin:0;font:600 0.71rem var(--font-mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)">Telemetry Console</h3>
+            <label class="follow-toggle"><input type="checkbox" id="follow-log" checked> Follow latest</label>
+          </div>
+          <div class="console" id="telemetry-log" tabindex="0" aria-label="Recent cursor sample log">Waiting for tracking data.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Full-Width Spectral Matrix Band -->
+    <section class="hud-panel spectral-band" aria-labelledby="spectral-heading">
+      <div class="panel-head">
+        <h2 id="spectral-heading">Spectral Matrix &amp; Displacement Analysis</h2>
+        <span class="panel-code" id="hist-summary">SPEC-05 // 8 BANDS</span>
+      </div>
+      <div class="spectral-grid">
+        <div class="plot-box">
+          <svg id="histogram" viewBox="0 0 620 200" role="img" aria-label="Segmented displacement spectrum histogram for the current session"></svg>
+        </div>
+        <div class="stream-bars" id="stream-bars" aria-label="Segmented live telemetry ratio bars"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Utility Deck -->
+    <div class="utility-deck">
+      <section class="hud-panel" aria-labelledby="sessions-heading">
+        <div class="panel-head">
+          <h2 id="sessions-heading">Session Archive</h2>
+          <button id="export" type="button" class="ghost">Export all as CSV</button>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="sessions-heading" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Started</th>
+                <th>Distance</th>
+                <th>Tracking time</th>
+                <th>Screen estimate</th>
+              </tr>
+            </thead>
+            <tbody id="history">
+              <tr><td colspan="4">Move your cursor or connect a stream to record your first session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="hud-panel" aria-labelledby="cal-heading">
+        <div class="panel-head">
+          <h2 id="cal-heading">Screen Calibration</h2>
+          <span class="panel-code">CAL // PPI</span>
+        </div>
+        <p class="calibration-copy">Enter your screen’s pixels per inch (PPI) to estimate cursor travel in metres. Default is 96 PPI; multi-monitor setups may vary.</p>
+        <a class="hud-link" href="https://dpi.lv/" target="_blank" rel="noopener noreferrer">Calibrate my screen at dpi.lv ↗</a>
+        <form class="calibration-form" id="calibration">
+          <label for="dpi">Screen PPI</label>
+          <input id="dpi" type="number" min="20" max="2000" step="any" value="96" required>
+          <button type="submit" class="primary">Save calibration</button>
+        </form>
+      </section>
+    </div>
+
+    <footer class="hud-footer">
+      <span id="footer-mode">Live browser pointer telemetry · 50 ms sampling · Supports incoming desktop data streams via HTTPS relay</span>
+      <a class="hud-inline-link" href="https://github.com/wo4py8w4y/MouseTrail/releases/tag/v2.0.0-preview" target="_blank" rel="noopener noreferrer">Download Windows MouseTrail.exe for system-wide desktop tracking ↗</a>
+    </footer>
+  </div>
+
+  <dialog id="stream-dialog" class="hud-dialog" closedby="any" aria-labelledby="stream-dialog-title">
+    <div class="dialog-head">
+      <h1 id="stream-dialog-title">Incoming Data Stream &amp; Google Sites Embed</h1>
+      <form method="dialog">
+        <button type="submit" class="ghost" aria-label="Close dialog">Close</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <section class="dialog-section" aria-labelledby="ds-source-heading">
+        <h2 id="ds-source-heading">1. Input Source</h2>
+        <p class="dialog-copy">Switch between live tracking inside this browser tab and an incoming telemetry stream pushed from Windows <code>MouseTrail.exe</code> or a custom endpoint.</p>
+        <div class="source-toggle-row">
+          <button type="button" id="mode-browser-btn" class="ghost" aria-pressed="true" autofocus>Browser Pointer (Live)</button>
+          <button type="button" id="mode-relay-btn" class="ghost" aria-pressed="false">Incoming Stream (Relay)</button>
+        </div>
+      </section>
+
+      <section class="dialog-section" aria-labelledby="ds-relay-heading">
+        <h2 id="ds-relay-heading">2. Receive / Publish Live Stream (HTTPS Relay)</h2>
+        <p class="dialog-copy">Enter a public read-only Channel ID to watch a live stream, or generate a new Stream Key to push telemetry from Windows and embed on Google Sites.</p>
+
+        <div class="dialog-field">
+          <label for="stream-channel-input">Channel ID (20 lowercase hex chars)</label>
+          <div class="dialog-input-row">
+            <input id="stream-channel-input" type="text" placeholder="e.g. a1b2c3d4e5f60718293a" autocomplete="off" spellcheck="false">
+            <button type="button" id="connect-relay-btn" class="primary">Connect Stream</button>
+          </div>
+        </div>
+
+        <div class="dialog-action-row">
+          <button type="button" id="gen-key-btn" class="ghost">Generate Stream Key</button>
+          <button type="button" id="test-pulse-btn" class="ghost">Send Test Pulse</button>
+        </div>
+
+        <p class="dialog-status" id="stream-dialog-status" role="status" aria-live="polite"></p>
+
+        <div id="relay-secrets" class="relay-secrets" hidden>
+          <div class="dialog-field">
+            <label for="out-channel-id">Public Read-Only Channel ID</label>
+            <div class="dialog-input-row">
+              <input id="out-channel-id" type="text" readonly>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-channel-id" aria-label="Copy Channel ID">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="dialog-field">
+            <label for="out-stream-key">Private Stream Key (keep secret)</label>
+            <div class="dialog-input-row">
+              <input id="out-stream-key" type="text" readonly>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-stream-key" aria-label="Copy Stream Key">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="dialog-field">
+            <label for="out-embed-url">Google Sites Full Page Embed URL</label>
+            <div class="dialog-input-row">
+              <input id="out-embed-url" type="text" readonly>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-embed-url" aria-label="Copy Google Sites Embed URL">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="dialog-field">
+            <label for="out-ps-cmd">Windows PowerShell Bridge Command</label>
+            <div class="dialog-input-row">
+              <textarea id="out-ps-cmd" readonly rows="2"></textarea>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-ps-cmd" aria-label="Copy PowerShell Bridge Command">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dialog-section" aria-labelledby="ds-custom-heading">
+        <h2 id="ds-custom-heading">3. Custom Stream Endpoint (SSE / WebSocket / HTTP JSON)</h2>
+        <div class="dialog-grid-2">
+          <div class="dialog-field">
+            <label for="custom-url-input">Endpoint URL</label>
+            <input id="custom-url-input" type="url" placeholder="https://example.com/api/stream" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="dialog-field">
+            <label for="custom-transport">Transport</label>
+            <select id="custom-transport">
+              <option value="auto">Auto detect</option>
+              <option value="sse">SSE (EventSource)</option>
+              <option value="ws">WebSocket (ws/wss)</option>
+              <option value="http">HTTP JSON polling</option>
+            </select>
+          </div>
+        </div>
+        <div class="dialog-field">
+          <label for="custom-token-input">Optional X-MouseTrail-Token</label>
+          <div class="dialog-input-row">
+            <input id="custom-token-input" type="password" placeholder="Optional auth token" autocomplete="off">
+            <button type="button" id="connect-custom-btn" class="ghost">Connect Custom</button>
+          </div>
+        </div>
+        <p class="dialog-note">Chrome 142+ and Edge 143+ block requests from cross-origin Google Sites iframes to <code>http://127.0.0.1</code>. Use the HTTPS Relay above so live Windows telemetry works reliably inside Google Sites on every browser.</p>
+      </section>
+    </div>
+  </dialog>
+
+  <script>window.__MOUSETRAIL_WEB__ = window.__MOUSETRAIL_WEB__ || { relayBase: '' };</script>
+  <script src="./telemetry-web.js" defer></script>
+</body>
+</html>

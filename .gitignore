@@ -17,3 +17,4 @@ instance.lock
 __pycache__/
 .tools/
 TestResults/
+.firebaserc

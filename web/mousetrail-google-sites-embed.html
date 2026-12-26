@@ -1,0 +1,4695 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk" data-embed="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MouseTrail · Cyberpunk Telemetry Matrix</title>
+  <meta name="description" content="Real-time browser and incoming-stream cursor telemetry HUD with live kinematic waveforms, polar compass radar, acceleration crosshair, holographic spatial trail, and session history.">
+  <meta name="theme-color" content="#050a12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050a12'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2322f3ff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff3385'/%3E%3C/svg%3E">
+  <style>
+/* MouseTrail — Cyberpunk Telemetry Matrix HUD Design System */
+
+@property --value {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --in-oklab: ;
+  --in-oklch: ;
+  --font-display: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'Cascadia Mono', 'JetBrains Mono', 'Consolas', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+/* Theme 1 (Default): Cyberpunk Telemetry Matrix */
+:root,
+:root[data-theme="cyberpunk"] {
+  --bg-void: #050a12;
+  --bg-deep: #08121f;
+  --panel: #0b1726;
+  --panel-alt: #0f2034;
+  --plot: #060e18;
+  --console: #040a11;
+  --border: #1b445c;
+  --border-glow: #22d3ee;
+  --text: #e8f5ff;
+  --muted: #8cb0cc;
+  --accent: #22f3ff;
+  --accent-2: #ff3385;
+  --accent-3: #ffb830;
+  --accent-4: #9d6bff;
+  --accent-ok: #1df2a4;
+  --accent-danger: #ff4769;
+  --readout: #a4f0ff;
+  --console-text: #7ef2d9;
+  --button: #122a40;
+  --button-text: #04141d;
+  --grid-line: rgba(34, 243, 255, 0.055);
+  --glow-a: rgba(34, 243, 255, 0.14);
+  --glow-b: rgba(157, 107, 255, 0.12);
+  --glow-c: rgba(255, 51, 133, 0.08);
+  --header-stripe: rgba(34, 243, 255, 0.18);
+  --plaque-bg: #081829;
+  --plaque-edge: #22f3ff;
+}
+
+/* Theme 2: Amber Overdrive */
+:root[data-theme="amber"] {
+  --bg-void: #0c0804;
+  --bg-deep: #120c06;
+  --panel: #171109;
+  --panel-alt: #22180c;
+  --plot: #0e0a05;
+  --console: #090603;
+  --border: #5c3f18;
+  --border-glow: #ffb338;
+  --text: #fff3de;
+  --muted: #c4ad8b;
+  --accent: #ffc44d;
+  --accent-2: #ff4d5a;
+  --accent-3: #ff8c2b;
+  --accent-4: #ffd97d;
+  --accent-ok: #7ae582;
+  --accent-danger: #ff5454;
+  --readout: #ffe09e;
+  --console-text: #f3c879;
+  --button: #2e2111;
+  --button-text: #1c1002;
+  --grid-line: rgba(255, 196, 77, 0.05);
+  --glow-a: rgba(255, 196, 77, 0.12);
+  --glow-b: rgba(255, 140, 43, 0.11);
+  --glow-c: rgba(255, 77, 90, 0.07);
+  --header-stripe: rgba(255, 196, 77, 0.2);
+  --plaque-bg: #1e1509;
+  --plaque-edge: #ffc44d;
+}
+
+/* Theme 3: Cryo Lab */
+:root[data-theme="cyan"] {
+  --bg-void: #040d14;
+  --bg-deep: #061420;
+  --panel: #091c29;
+  --panel-alt: #0d2738;
+  --plot: #05111a;
+  --console: #030b12;
+  --border: #1c526e;
+  --border-glow: #4de8ff;
+  --text: #e6f9ff;
+  --muted: #8db8d0;
+  --accent: #4de8ff;
+  --accent-2: #4d94ff;
+  --accent-3: #7cf5d4;
+  --accent-4: #85b8ff;
+  --accent-ok: #3bf2b8;
+  --accent-danger: #ff5c7c;
+  --readout: #a4f3ff;
+  --console-text: #85ecff;
+  --button: #103247;
+  --button-text: #02131c;
+  --grid-line: rgba(77, 232, 255, 0.055);
+  --glow-a: rgba(77, 232, 255, 0.14);
+  --glow-b: rgba(77, 148, 255, 0.11);
+  --glow-c: rgba(59, 242, 184, 0.08);
+  --header-stripe: rgba(77, 232, 255, 0.18);
+  --plaque-bg: #081e2e;
+  --plaque-edge: #4de8ff;
+}
+
+/* Theme 4: Synthwave Violet */
+:root[data-theme="violet"] {
+  --bg-void: #0c0818;
+  --bg-deep: #110b22;
+  --panel: #161029;
+  --panel-alt: #20173b;
+  --plot: #0c0819;
+  --console: #080512;
+  --border: #473173;
+  --border-glow: #c28cff;
+  --text: #f3ecff;
+  --muted: #ad9ecf;
+  --accent: #c28cff;
+  --accent-2: #ff45a8;
+  --accent-3: #4de8ff;
+  --accent-4: #7d7aff;
+  --accent-ok: #3df2c4;
+  --accent-danger: #ff4d7d;
+  --readout: #dec4ff;
+  --console-text: #cbb3ff;
+  --button: #2a1d4a;
+  --button-text: #120624;
+  --grid-line: rgba(194, 140, 255, 0.055);
+  --glow-a: rgba(194, 140, 255, 0.15);
+  --glow-b: rgba(255, 69, 168, 0.11);
+  --glow-c: rgba(77, 232, 255, 0.08);
+  --header-stripe: rgba(194, 140, 255, 0.2);
+  --plaque-bg: #1a1033;
+  --plaque-edge: #c28cff;
+}
+
+/* Theme 5: Midnight Mint */
+:root[data-theme="midnight"] {
+  --bg-void: #0c121a;
+  --bg-deep: #101822;
+  --panel: #151e29;
+  --panel-alt: #1b2837;
+  --plot: #0d141d;
+  --console: #080d14;
+  --border: #2b3d52;
+  --border-glow: #7ff0be;
+  --text: #e9f2f7;
+  --muted: #9cb0c7;
+  --accent: #7ff0be;
+  --accent-2: #6ec4ff;
+  --accent-3: #f6c477;
+  --accent-4: #a89bff;
+  --accent-ok: #7ff0be;
+  --accent-danger: #ff7a8a;
+  --readout: #b5e7f8;
+  --console-text: #8de6c0;
+  --button: #223244;
+  --button-text: #092017;
+  --grid-line: rgba(127, 240, 190, 0.045);
+  --glow-a: rgba(127, 240, 190, 0.1);
+  --glow-b: rgba(110, 196, 255, 0.09);
+  --glow-c: rgba(168, 155, 255, 0.06);
+  --header-stripe: rgba(127, 240, 190, 0.16);
+  --plaque-bg: #111b26;
+  --plaque-edge: #7ff0be;
+}
+
+/* Base reset & theming */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--text);
+  font-family: var(--font-display);
+  line-height: 1.45;
+  accent-color: var(--accent);
+  scrollbar-color: var(--border-glow) var(--bg-void);
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--button-text);
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(ellipse 68% 45% at 50% -10%, var(--glow-a), transparent 72%),
+    radial-gradient(ellipse 40% 45% at 8% 35%, var(--glow-b), transparent 68%),
+    radial-gradient(ellipse 45% 40% at 92% 72%, var(--glow-c), transparent 68%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, auto, auto, 42px 42px, 42px 42px;
+  color: var(--text);
+  overflow-x: clip;
+}
+
+svg {
+  display: block;
+  max-inline-size: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  inset-block-start: -100px;
+  inset-inline-start: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--button-text);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.skip-link:focus-visible {
+  inset-block-start: 12px;
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Focus rings (never clipped) */
+:is(button, select, input, a, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Main shell */
+.hud-shell {
+  max-inline-size: 1640px;
+  margin-inline: auto;
+  padding: 12px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Top Tactical Masthead */
+.hud-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) auto minmax(0, 1.15fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 12px;
+  background:
+    linear-gradient(180deg var(--in-oklab), color-mix(in oklab, var(--panel-alt) 82%, transparent), color-mix(in oklab, var(--bg-deep) 92%, transparent));
+  border: 1px solid var(--border);
+  border-block-start: 2px solid var(--border-glow);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 28%, transparent),
+    0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.hud-header::before,
+.hud-header::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  block-size: 5px;
+  inline-size: min(22%, 210px);
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--header-stripe) 0 6px,
+    transparent 6px 12px
+  );
+  pointer-events: none;
+}
+
+.hud-header::before {
+  inset-inline-start: 10px;
+}
+
+.hud-header::after {
+  inset-inline-end: 10px;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.brand-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-row h1 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+.hud-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.meta-line {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.meta-sep {
+  color: var(--border-glow);
+}
+
+.header-plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 26px;
+  background: var(--plaque-bg);
+  border: 1px solid var(--plaque-edge);
+  box-shadow:
+    0 0 18px color-mix(in oklab, var(--accent) 22%, transparent),
+    inset 0 0 18px color-mix(in oklab, var(--accent) 12%, transparent);
+  text-align: center;
+  position: relative;
+}
+
+.plaque-title {
+  font-size: clamp(0.76rem, 1.1vw, 0.94rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.plaque-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+}
+
+.header-controls button,
+.header-controls select {
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.theme-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Form controls & buttons */
+button,
+select,
+input {
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: var(--text);
+  background-color: var(--button);
+  border: 1px solid var(--border-glow);
+  border-radius: 3px;
+  padding: 7px 12px;
+  min-block-size: 36px;
+}
+
+select {
+  background-color: var(--bg-deep);
+  border-color: var(--border);
+  cursor: pointer;
+}
+
+select:hover {
+  border-color: var(--border-glow);
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.76rem;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, filter 140ms ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--accent) 20%, var(--button));
+  border-color: var(--accent);
+}
+
+button.primary {
+  background: linear-gradient(135deg var(--in-oklab), var(--accent), color-mix(in oklab, var(--accent) 72%, var(--accent-ok)));
+  color: var(--button-text);
+  border-color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 0 16px color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  background: linear-gradient(135deg var(--in-oklab), var(--accent), color-mix(in oklab, var(--accent) 72%, var(--accent-ok)));
+}
+
+button.ghost {
+  background-color: color-mix(in oklab, var(--panel-alt) 85%, transparent);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+button.ghost:hover:not(:disabled) {
+  border-color: var(--accent-3);
+  color: var(--accent-3);
+}
+
+button.warn:hover:not(:disabled) {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+input[type="number"] {
+  background-color: var(--bg-void);
+  border-color: var(--border);
+  inline-size: 112px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="number"]:user-invalid {
+  border-color: var(--accent-danger);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent-danger) 45%, transparent);
+}
+
+input[type="number"]:user-valid {
+  border-color: var(--accent-ok);
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-deep);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background-color: var(--muted);
+  flex-shrink: 0;
+}
+
+.status-badge[data-state="tracking"] {
+  border-color: var(--accent-ok);
+  color: var(--accent-ok);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--accent-ok) 25%, transparent);
+}
+
+.status-badge[data-state="tracking"] .status-dot {
+  background-color: var(--accent-ok);
+  box-shadow: 0 0 8px var(--accent-ok);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-badge[data-state="tracking"] .status-dot {
+    animation: hud-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+.status-badge[data-state="paused"] {
+  border-color: var(--accent-3);
+  color: var(--accent-3);
+}
+
+.status-badge[data-state="paused"] .status-dot {
+  background-color: var(--accent-3);
+}
+
+.status-badge[data-state="error"] {
+  border-color: var(--accent-danger);
+  color: var(--accent-danger);
+}
+
+.status-badge[data-state="error"] .status-dot {
+  background-color: var(--accent-danger);
+}
+
+@keyframes hud-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+/* HUD Panels with L-bracket corners */
+.hud-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 12px 14px 14px;
+  background:
+    linear-gradient(180deg var(--in-oklab), color-mix(in oklab, var(--panel) 94%, transparent), color-mix(in oklab, var(--bg-deep) 96%, transparent));
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--accent) 22%, transparent),
+    0 10px 26px rgba(0, 0, 0, 0.38);
+}
+
+.hud-panel::before,
+.hud-panel::after {
+  content: '';
+  position: absolute;
+  inline-size: 14px;
+  block-size: 14px;
+  pointer-events: none;
+  border-color: var(--border-glow);
+  border-style: solid;
+}
+
+.hud-panel::before {
+  inset-block-start: -1px;
+  inset-inline-start: -1px;
+  border-width: 2px 0 0 2px;
+}
+
+.hud-panel::after {
+  inset-block-end: -1px;
+  inset-inline-end: -1px;
+  border-width: 0 2px 2px 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid color-mix(in oklab, var(--border-glow) 35%, transparent);
+  background-image: linear-gradient(90deg var(--in-oklab), color-mix(in oklab, var(--accent) 10%, transparent), transparent 65%);
+  padding-inline: 8px;
+  margin-inline: -4px;
+  padding-block-start: 4px;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 0.79rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.panel-code {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sub-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-block-end: 4px;
+}
+
+.sub-head h3 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sub-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--readout);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted-note {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Primary 3-Column Command Deck */
+.command-deck {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(460px, 1.38fr) minmax(320px, 1fr);
+  grid-template-areas:
+    "l1 hero r1"
+    "l2 hero r2";
+  gap: 14px;
+  align-items: stretch;
+}
+
+.panel-l1 { grid-area: l1; }
+.panel-l2 { grid-area: l2; }
+.hero-stage { grid-area: hero; }
+.panel-r1 { grid-area: r1; }
+.panel-r2 { grid-area: r2; }
+
+/* Plot frames */
+.plot-box {
+  background-color: var(--plot);
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+  padding: 6px;
+  position: relative;
+}
+
+.plot-box svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* Smooth needle transitions */
+.gauge-needle {
+  transform-box: view-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gauge-needle {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Hero Command Stage */
+.hero-stage {
+  gap: 14px;
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 24%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%),
+    linear-gradient(180deg var(--in-oklab), color-mix(in oklab, var(--panel-alt) 85%, transparent), color-mix(in oklab, var(--bg-deep) 98%, transparent));
+  border-color: color-mix(in oklab, var(--border-glow) 60%, var(--border));
+}
+
+.tri-gauges {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.72fr) minmax(210px, 1.45fr) minmax(110px, 0.72fr);
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px 0;
+}
+
+.gauge-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.gauge-slot svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.gauge-caption {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-block-start: -4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Hero Distance & Control Bar */
+.hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background-color: color-mix(in oklab, var(--bg-void) 78%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border-glow) 42%, var(--border));
+}
+
+.hero-distance {
+  min-inline-size: 0;
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.hero-number {
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-shadow: 0 0 22px color-mix(in oklab, var(--accent) 32%, transparent);
+}
+
+.hero-number small {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-inline-start: 4px;
+}
+
+.hero-physical {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--readout);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Holographic Spatial Trail Viewport */
+.holo-wrap {
+  position: relative;
+  background-color: var(--plot);
+  border: 1px solid color-mix(in oklab, var(--border-glow) 38%, var(--border));
+  padding: 8px 8px 6px;
+}
+
+.holo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 4px;
+}
+
+.holo-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.holo-sub {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#trail-viewport {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 560 / 250;
+}
+
+/* 6-KPI Strip inside Hero */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kpi-cell {
+  padding: 9px 10px;
+  background-color: color-mix(in oklab, var(--bg-void) 76%, transparent);
+  border: 1px solid var(--border);
+  border-inline-start: 2px solid var(--accent);
+  min-inline-size: 0;
+}
+
+.kpi-cell[data-tone="magenta"] { border-inline-start-color: var(--accent-2); }
+.kpi-cell[data-tone="amber"]   { border-inline-start-color: var(--accent-3); }
+.kpi-cell[data-tone="violet"]  { border-inline-start-color: var(--accent-4); }
+.kpi-cell[data-tone="emerald"] { border-inline-start-color: var(--accent-ok); }
+
+.kpi-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kpi-val {
+  display: block;
+  margin-block-start: 2px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-val small {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Activity Ring + Horizontal Spectral Meters (Left Panel 1) */
+.activity-cluster {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  background-color: var(--plot);
+  border: 1px solid var(--border);
+}
+
+.progress-ring-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 106px;
+  block-size: 106px;
+  flex-shrink: 0;
+}
+
+progress.progress-ring::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+progress.progress-ring::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+progress.progress-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+progress.progress-ring::slider-fill {
+  display: none;
+  background: none;
+}
+
+progress.progress-ring {
+  --size: 106px;
+  --thickness: 11px;
+  --track-color: color-mix(in oklab, var(--border) 62%, var(--bg-void));
+  --fill-color: var(--accent);
+  --value: attr(value type(<number>));
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  inline-size: var(--size);
+  block-size: var(--size);
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  color: transparent;
+  background-color: transparent;
+  background-image: conic-gradient(
+    var(--fill-color) calc(var(--value) * 1%),
+    var(--track-color) 0
+  );
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--fill-color) 35%, transparent));
+  mask-image: radial-gradient(
+    transparent calc(50% - var(--thickness)),
+    black calc(50% - var(--thickness) + 0.6px)
+  );
+  -webkit-mask-image: radial-gradient(
+    transparent calc(50% - var(--thickness)),
+    black calc(50% - var(--thickness) + 0.6px)
+  );
+  transition: --value 0s ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  progress.progress-ring {
+    transition-duration: 0.35s;
+  }
+}
+
+progress.progress-ring[value="100"] {
+  --fill-color: var(--accent-ok);
+}
+
+.progress-ring-content {
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background-color: var(--plot);
+  border: 1px solid color-mix(in oklab, var(--border-glow) 32%, var(--border));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-kicker {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.ring-pct {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.load-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.meter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-labels b {
+  color: var(--readout);
+  font-weight: 600;
+}
+
+.meter-track {
+  block-size: 8px;
+  background-color: var(--bg-void);
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  overflow: clip;
+  position: relative;
+}
+
+.meter-fill {
+  block-size: 100%;
+  inline-size: 0%;
+  background: linear-gradient(90deg var(--in-oklab), var(--accent-4), var(--accent), var(--accent-ok));
+  transition: inline-size 180ms ease;
+}
+
+.meter-fill.warn-grad {
+  background: linear-gradient(90deg var(--in-oklab), var(--accent-ok), var(--accent-3), var(--accent-2));
+}
+
+.meter-fill.cool-grad {
+  background: linear-gradient(90deg var(--in-oklab), var(--accent-4), var(--accent));
+}
+
+.activity-readout {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--readout);
+  font-variant-numeric: tabular-nums;
+  margin-block-start: 2px;
+}
+
+/* Sub-instrument 2-column row (Compass + XY Accel, Power + Reactor) */
+.sub-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sub-card {
+  background-color: var(--plot);
+  border: 1px solid var(--border);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.sub-card svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.sub-readout {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--readout);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-block-size: 1.3em;
+}
+
+/* Structured Equation Engine */
+.equation-box {
+  background-color: var(--console);
+  border: 1px solid var(--border);
+  border-inline-start: 2px solid var(--accent-4);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  line-height: 1.65;
+  color: var(--readout);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eq-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-block-end: 1px dashed color-mix(in oklab, var(--border) 50%, transparent);
+  padding-block-end: 3px;
+}
+
+.eq-row:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.eq-expr {
+  color: var(--muted);
+}
+
+.eq-val {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.eq-val.mag { color: var(--accent-2); }
+.eq-val.amb { color: var(--accent-3); }
+.eq-val.em  { color: var(--accent-ok); }
+
+/* Diagnostics LED Matrix */
+.diag-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.diag-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  background-color: var(--plot);
+  border: 1px solid var(--border);
+  min-inline-size: 0;
+}
+
+.diag-led {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background-color: var(--muted);
+}
+
+.diag-cell[data-tone="ok"] {
+  border-color: color-mix(in oklab, var(--accent-ok) 48%, var(--border));
+}
+.diag-cell[data-tone="ok"] .diag-led {
+  background-color: var(--accent-ok);
+  box-shadow: 0 0 8px var(--accent-ok);
+}
+
+.diag-cell[data-tone="active"] {
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+}
+.diag-cell[data-tone="active"] .diag-led {
+  background-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.diag-cell[data-tone="warn"] {
+  border-color: color-mix(in oklab, var(--accent-3) 60%, var(--border));
+}
+.diag-cell[data-tone="warn"] .diag-led {
+  background-color: var(--accent-3);
+  box-shadow: 0 0 8px var(--accent-3);
+}
+
+.diag-cell[data-tone="danger"] {
+  border-color: var(--accent-danger);
+}
+.diag-cell[data-tone="danger"] .diag-led {
+  background-color: var(--accent-danger);
+  box-shadow: 0 0 8px var(--accent-danger);
+}
+
+.diag-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.diag-name {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.diag-state {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tactical Alert Banner */
+.notice-bar {
+  min-block-size: 26px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-ok);
+  background-color: color-mix(in oklab, var(--accent-ok) 7%, var(--console));
+  border: 1px solid color-mix(in oklab, var(--accent-ok) 35%, var(--border));
+  border-inline-start: 3px solid var(--accent-ok);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-bar:empty {
+  display: none;
+}
+
+.notice-bar[data-level="alert"] {
+  color: var(--accent-danger);
+  background-color: color-mix(in oklab, var(--accent-danger) 12%, var(--console));
+  border-color: color-mix(in oklab, var(--accent-danger) 65%, var(--border));
+  border-inline-start-color: var(--accent-danger);
+}
+
+/* Telemetry Console */
+.console-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.follow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.follow-toggle input[type="checkbox"] {
+  min-block-size: auto;
+  inline-size: 16px;
+  block-size: 16px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.panel-r2 > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.console {
+  flex: 1;
+  min-block-size: 220px;
+  max-block-size: 320px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.58;
+  color: var(--console-text);
+  background-color: var(--console);
+  border: 1px solid var(--border);
+  padding: 9px 10px;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Full-width Spectral Band */
+.spectral-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.stream-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px;
+  background-color: var(--plot);
+  border: 1px solid var(--border);
+}
+
+.led-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.led-strip {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.led-cell {
+  block-size: 16px;
+  background-color: color-mix(in oklab, var(--border) 38%, var(--bg-void));
+  border-radius: 1px;
+}
+
+.led-cell.on {
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* Bottom Utility Deck */
+.utility-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* Responsive Session Table */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(360px, 65dvh);
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  background-color: var(--plot);
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  --label-1: "Started";
+  --label-2: "Distance";
+  --label-3: "Tracking time";
+  --label-4: "Screen estimate";
+}
+
+thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: var(--panel-alt);
+}
+
+th,
+td {
+  text-align: start;
+  padding: 10px 12px;
+  border-block-end: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
+  white-space: nowrap;
+}
+
+th {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+tbody tr:hover {
+  background-color: color-mix(in oklab, var(--accent) 7%, transparent);
+}
+
+tbody td:not(:first-child) {
+  font-family: var(--font-mono);
+}
+
+tbody tr td[colspan] {
+  color: var(--muted);
+  white-space: normal;
+  font-family: var(--font-display);
+}
+
+@container (width < 540px) {
+  table,
+  thead,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    margin: 8px;
+    padding: 8px 10px;
+    background-color: var(--panel);
+    border: 1px solid var(--border);
+  }
+
+  tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    white-space: normal;
+    border-block-end: 1px dashed color-mix(in oklab, var(--border) 55%, transparent);
+  }
+
+  tbody td:last-child {
+    border-block-end: 0;
+  }
+
+  tbody td:not([colspan]):nth-child(1)::before { content: var(--label-1); color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; }
+  tbody td:not([colspan]):nth-child(2)::before { content: var(--label-2); color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; }
+  tbody td:not([colspan]):nth-child(3)::before { content: var(--label-3); color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; }
+  tbody td:not([colspan]):nth-child(4)::before { content: var(--label-4); color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; }
+}
+
+/* Calibration Card */
+.calibration-copy {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.hud-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 8px 14px;
+  color: var(--accent);
+  background-color: var(--bg-deep);
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, var(--border));
+  border-radius: 3px;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.hud-link:hover {
+  background-color: color-mix(in oklab, var(--accent) 16%, var(--bg-deep));
+  border-color: var(--accent);
+}
+
+.calibration-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.calibration-form label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Footer */
+.hud-footer {
+  padding: 10px 14px;
+  border-block-start: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1219px) {
+  .hud-header {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .header-plaque {
+    align-self: stretch;
+    align-items: flex-start;
+    padding: 6px 14px;
+  }
+
+  .header-controls {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .command-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "hero hero"
+      "l1   r1"
+      "l2   r2";
+  }
+
+  .spectral-grid,
+  .utility-deck {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 779px) {
+  .hud-shell {
+    padding: 8px 10px 22px;
+    gap: 10px;
+  }
+
+  .panel-head {
+    flex-wrap: wrap;
+  }
+
+  .panel-head h2 {
+    white-space: normal;
+  }
+
+  .command-deck {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "hero"
+      "l1"
+      "l2"
+      "r1"
+      "r2";
+  }
+
+  .tri-gauges {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.44fr) minmax(0, 0.78fr);
+    gap: 2px;
+  }
+
+  .gauge-caption {
+    white-space: normal;
+    font-size: 0.56rem;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sub-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .diag-matrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .activity-cluster {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .load-meters {
+    inline-size: 100%;
+  }
+
+  .plaque-title {
+    white-space: normal;
+  }
+}
+
+/* Windows Forced Colors (High Contrast) support */
+@media (forced-colors: active) {
+  .hud-header,
+  .header-plaque,
+  .hud-panel,
+  .plot-box,
+  .holo-wrap,
+  .kpi-cell,
+  .sub-card,
+  .diag-cell,
+  .console,
+  .table-wrapper,
+  .equation-box,
+  .notice-bar,
+  .activity-cluster,
+  .stream-bars,
+  .hero-bar {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .hud-panel::before,
+  .hud-panel::after,
+  .hud-header::before,
+  .hud-header::after {
+    display: none;
+  }
+
+  progress.progress-ring {
+    forced-color-adjust: none;
+    --fill-color: CanvasText;
+    --track-color: Canvas;
+    outline: 1px solid CanvasText;
+  }
+
+  .status-badge,
+  button,
+  select,
+  input,
+  .hud-link {
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+
+  .led-cell.on,
+  .meter-fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+/* ── Web HUD, Embed Mode, Stream Modal & Copy Controls ──────── */
+html[data-embed="1"] .hud-shell {
+  padding: 8px 10px 18px;
+}
+
+.header-controls {
+  flex-wrap: wrap;
+}
+
+.header-controls .header-download {
+  min-block-size: 36px;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  align-self: center;
+  background-color: color-mix(in oklab, var(--panel-alt) 85%, transparent);
+  border-color: var(--border);
+  color: var(--accent);
+}
+
+.header-controls .header-download:hover {
+  border-color: var(--accent);
+  background-color: color-mix(in oklab, var(--accent) 16%, var(--bg-deep));
+}
+
+@media (min-width: 1520px) {
+  .hud-header {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.35fr);
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1519px) {
+  .hud-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand plaque"
+      "controls controls";
+    gap: 10px 16px;
+  }
+
+  .header-left {
+    grid-area: brand;
+  }
+
+  .header-plaque {
+    grid-area: plaque;
+    justify-self: end;
+    padding: 6px 18px;
+  }
+
+  .header-controls {
+    grid-area: controls;
+    justify-content: flex-start;
+    inline-size: 100%;
+    padding-block-start: 8px;
+    border-block-start: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  }
+
+  .header-controls .status-badge {
+    margin-inline-start: auto;
+  }
+}
+
+.panel-head {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-inline: 0;
+}
+
+.panel-head h2 {
+  white-space: normal;
+  min-inline-size: 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+
+.panel-code {
+  font-size: 0.65rem;
+  letter-spacing: 0.07em;
+  flex-shrink: 0;
+}
+
+.hud-inline-link {
+  color: var(--accent);
+  text-decoration: none;
+  border-block-end: 1px dashed color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.hud-inline-link:hover {
+  border-block-end-style: solid;
+}
+
+/* Stream configuration modal (native <dialog>, no unconditional display) */
+dialog.hud-dialog {
+  padding: 0;
+  inline-size: min(680px, calc(100vw - 24px));
+  max-block-size: 88dvh;
+  overflow: auto;
+  background: linear-gradient(180deg var(--in-oklab), var(--panel-alt), var(--bg-deep));
+  color: var(--text);
+  border: 1px solid var(--border-glow);
+  border-block-start: 2px solid var(--accent);
+  border-radius: 4px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    0 0 28px color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+dialog.hud-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.hud-dialog::backdrop {
+  background: rgba(2, 6, 14, 0.76);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.hud-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-block-end: 1px solid var(--border);
+  background-color: color-mix(in oklab, var(--bg-void) 55%, transparent);
+}
+
+.dialog-head h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.dialog-body {
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dialog-section {
+  padding: 14px;
+  background-color: color-mix(in oklab, var(--plot) 86%, transparent);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dialog-section h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.dialog-copy {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.source-toggle-row,
+.dialog-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.source-toggle-row button[aria-pressed="true"] {
+  background: linear-gradient(135deg var(--in-oklab), var(--accent), color-mix(in oklab, var(--accent) 72%, var(--accent-ok)));
+  color: var(--button-text);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dialog-field label {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dialog-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+dialog.hud-dialog input[type="text"],
+dialog.hud-dialog input[type="url"],
+dialog.hud-dialog input[type="password"],
+dialog.hud-dialog textarea {
+  flex: 1 1 220px;
+  min-inline-size: 0;
+  background-color: var(--bg-void);
+  border: 1px solid var(--border);
+  color: var(--readout);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 8px 10px;
+  border-radius: 3px;
+  min-block-size: 36px;
+}
+
+dialog.hud-dialog textarea {
+  resize: vertical;
+  min-block-size: 64px;
+  line-height: 1.4;
+}
+
+.dialog-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 10px;
+}
+
+.relay-secrets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block-start: 6px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.relay-secrets[hidden] {
+  display: none;
+}
+
+.dialog-status {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-ok);
+  min-block-size: 1.2em;
+}
+
+.dialog-status[data-level="alert"] {
+  color: var(--accent-danger);
+}
+
+.dialog-note {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
+  background-color: color-mix(in oklab, var(--bg-deep) 80%, transparent);
+  border-inline-start: 2px solid var(--accent-3);
+}
+
+/* Accessible copy buttons & live status bubble */
+.copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: color-mix(in oklab, var(--panel-alt) 90%, transparent);
+  color: var(--text);
+  border: 1px solid var(--border-glow);
+  border-radius: 3px;
+}
+
+.copy-btn .copy-icon {
+  display: inline-block;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.copy-btn .icon-check {
+  display: none;
+}
+
+.copy-btn[data-copied] {
+  border-color: var(--accent-ok);
+  color: var(--accent-ok);
+}
+
+.copy-btn[data-copied] .icon-copy {
+  display: none;
+}
+
+.copy-btn[data-copied] .icon-check {
+  display: inline-block;
+}
+
+.copy-btn[data-failed] {
+  border-color: var(--accent-danger);
+  color: var(--accent-danger);
+}
+
+.copy-tip {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-end: 0;
+  padding: 3px 8px;
+  background-color: var(--bg-void);
+  border: 1px solid var(--border-glow);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 10;
+}
+
+.copy-btn[data-copied] + .copy-tip,
+.copy-btn[data-failed] + .copy-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.copy-btn[data-copied] + .copy-tip {
+  border-color: var(--accent-ok);
+  color: var(--accent-ok);
+}
+
+.copy-btn[data-failed] + .copy-tip {
+  border-color: var(--accent-danger);
+  color: var(--accent-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-tip {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+}
+
+@media (max-width: 640px) {
+  .dialog-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  dialog.hud-dialog,
+  .dialog-section,
+  .copy-tip {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-telemetry">Skip to telemetry dashboard</a>
+
+  <div class="hud-shell">
+    <header class="hud-header">
+      <div class="header-left">
+        <div class="brand-row">
+          <h1>MouseTrail</h1>
+          <span class="hud-tag">// HUD-SYS v2.0</span>
+        </div>
+        <div class="meta-line">
+          <span id="hud-clock">SYNC --:--:--</span>
+          <span class="meta-sep" aria-hidden="true">//</span>
+          <span>PROFILE: <strong id="profile-name">WEB-HUD</strong></span>
+          <span class="meta-sep" aria-hidden="true">//</span>
+          <span id="link-sync">WEB · STANDBY</span>
+        </div>
+      </div>
+
+      <div class="header-plaque" aria-hidden="true">
+        <div class="plaque-title">Operational Telemetry · Cursor Matrix</div>
+        <div class="plaque-sub" id="protocol-sub">Unit Protocol: MT-WEB // 20 Hz Live</div>
+      </div>
+
+      <div class="header-controls">
+        <label class="theme-picker" for="theme">
+          <span>Theme</span>
+          <select id="theme">
+            <option value="cyberpunk">Cyberpunk Matrix</option>
+            <option value="amber">Amber Overdrive</option>
+            <option value="cyan">Cryo Lab</option>
+            <option value="violet">Synthwave Violet</option>
+            <option value="midnight">Midnight Mint</option>
+          </select>
+        </label>
+        <button id="open-stream" type="button" class="ghost" command="show-modal" commandfor="stream-dialog">Data Stream</button>
+        <a class="hud-link header-download" href="https://github.com/wo4py8w4y/MouseTrail/releases/tag/v2.0.0-preview" target="_blank" rel="noopener noreferrer">Windows App ↗</a>
+        <span class="status-badge" id="status" data-state="paused"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Initializing…</span></span>
+      </div>
+    </header>
+
+    <main id="main-telemetry" class="command-deck">
+      <!-- Left Column Top: Kinematic Telemetry -->
+      <section class="hud-panel panel-l1" aria-labelledby="l1-heading">
+        <div class="panel-head">
+          <h2 id="l1-heading">Kinematic Telemetry</h2>
+          <span class="panel-code">CH-01 // LIVE</span>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Velocity Waveform</h3>
+            <span class="sub-meta" id="speed-meta">0 px/s</span>
+          </div>
+          <div class="plot-box">
+            <svg id="speed-chart" viewBox="0 0 480 155" role="img" aria-label="Cursor speed over recent 12 seconds"></svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Step Distance Impulse</h3>
+            <span class="sub-meta" id="step-meta">0.0 px</span>
+          </div>
+          <div class="plot-box">
+            <svg id="step-chart" viewBox="0 0 480 125" role="img" aria-label="Cursor displacement per sample over recent 12 seconds"></svg>
+          </div>
+        </div>
+
+        <div class="activity-cluster">
+          <div class="progress-ring-wrapper">
+            <progress id="activity-ring" class="progress-ring" value="0" max="100" aria-label="Moving time percentage" aria-valuetext="0% moving"></progress>
+            <div class="progress-ring-content" aria-hidden="true">
+              <span class="ring-kicker">Active</span>
+              <span class="ring-pct" id="activity-pct">0.0%</span>
+            </div>
+          </div>
+
+          <div class="load-meters">
+            <div class="meter-row">
+              <div class="meter-labels"><span>Velocity Load</span><b id="bar-vel-val">0%</b></div>
+              <div class="meter-track"><div class="meter-fill" id="bar-vel"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-labels"><span>Step Impulse</span><b id="bar-step-val">0%</b></div>
+              <div class="meter-track"><div class="meter-fill warn-grad" id="bar-step"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-labels"><span>Poll Stability</span><b id="bar-poll-val">0%</b></div>
+              <div class="meter-track"><div class="meter-fill cool-grad" id="bar-poll"></div></div>
+            </div>
+            <div class="activity-readout" id="activity-value">0.0% moving · 100.0% stationary</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Hero Stage: Tri-Gauges, Controls, Holographic Trail & KPI Strip -->
+      <section class="hud-panel hero-stage" aria-labelledby="hero-heading">
+        <h2 id="hero-heading" class="sr-only">Core Telemetry Stage</h2>
+
+        <div class="tri-gauges">
+          <div class="gauge-slot">
+            <svg id="poll-dial" viewBox="0 0 150 150" role="img" aria-label="Sample rate gauge in Hertz"></svg>
+            <div class="gauge-caption">Core Freq · <span id="sample-rate">0.0</span> Hz</div>
+          </div>
+          <div class="gauge-slot">
+            <svg id="master-gauge" viewBox="0 0 340 270" role="img" aria-label="Instantaneous cursor velocity gauge"></svg>
+          </div>
+          <div class="gauge-slot">
+            <svg id="step-dial" viewBox="0 0 150 150" role="img" aria-label="Instantaneous step distance gauge"></svg>
+            <div class="gauge-caption">Step Vector · px</div>
+          </div>
+        </div>
+
+        <div class="hero-bar">
+          <div class="hero-distance">
+            <div class="hero-kicker">Current Session · Cursor Distance</div>
+            <div class="hero-number"><span id="pixels">0</span><small>px</small></div>
+            <p class="hero-physical" id="physical">Estimated screen distance · 0.00 m</p>
+          </div>
+          <div class="hero-actions">
+            <button class="primary" id="start" type="button">Start tracking</button>
+            <button id="pause" type="button" class="ghost" disabled>Pause &amp; save</button>
+            <button id="new" type="button" class="ghost warn">Finish session</button>
+          </div>
+        </div>
+
+        <div class="holo-wrap">
+          <div class="holo-head">
+            <span class="holo-title">Holographic Spatial Trajectory</span>
+            <span class="holo-sub" id="trail-meta">Awaiting cursor coordinates</span>
+          </div>
+          <svg id="trail-viewport" viewBox="0 0 560 250" role="img" aria-label="Isometric holographic projection of recent cursor trajectory"></svg>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-cell" data-tone="cyan">
+            <span class="kpi-label">Tracking Time</span>
+            <span class="kpi-val" id="duration">00:00:00</span>
+          </div>
+          <div class="kpi-cell" data-tone="emerald">
+            <span class="kpi-label">Average Speed</span>
+            <span class="kpi-val"><span id="speed">0</span> <small>px/s</small></span>
+          </div>
+          <div class="kpi-cell" data-tone="magenta">
+            <span class="kpi-label">Peak Speed</span>
+            <span class="kpi-val"><span id="peak-speed">0</span> <small>px/s</small></span>
+          </div>
+          <div class="kpi-cell" data-tone="amber">
+            <span class="kpi-label">Lifetime Dist.</span>
+            <span class="kpi-val"><span id="lifetime">0</span> <small>px</small></span>
+          </div>
+          <div class="kpi-cell" data-tone="violet">
+            <span class="kpi-label">Move Samples</span>
+            <span class="kpi-val" id="sample-total">0</span>
+          </div>
+          <div class="kpi-cell" data-tone="cyan">
+            <span class="kpi-label">Largest Step</span>
+            <span class="kpi-val"><span id="max-step">0.00</span> <small>px</small></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column Top: Timing & Equation Engine -->
+      <section class="hud-panel panel-r1" aria-labelledby="r1-heading">
+        <div class="panel-head">
+          <h2 id="r1-heading">Timing &amp; Equation Engine</h2>
+          <span class="panel-code">CH-02 // MATH</span>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="sub-card">
+            <div class="sub-head"><h3>Telemetry Stacks</h3></div>
+            <svg id="power-bars" viewBox="0 0 190 132" role="img" aria-label="Segmented telemetry meters for active ratio, peak velocity ratio, and sample rate"></svg>
+          </div>
+          <div class="sub-card">
+            <div class="sub-head"><h3>Poll Reactor</h3></div>
+            <svg id="poll-reactor" viewBox="0 0 150 132" role="img" aria-label="Polling interval reactor ring showing milliseconds per sample"></svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Sample Interval Jitter</h3>
+            <span class="sub-meta" id="timing-meta">nominal 50.0 ms</span>
+          </div>
+          <div class="plot-box">
+            <svg id="timing-chart" viewBox="0 0 480 130" role="img" aria-label="Sample interval milliseconds over recent time"></svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="sub-head"><h3>Live Equation Engine</h3></div>
+          <div class="equation-box" id="equations">Awaiting cursor samples…</div>
+        </div>
+      </section>
+
+      <!-- Left Column Bottom: Velocity & Vector Dynamics -->
+      <section class="hud-panel panel-l2" aria-labelledby="l2-heading">
+        <div class="panel-head">
+          <h2 id="l2-heading">Velocity &amp; Vector Dynamics</h2>
+          <span class="panel-code">VEC-03 // XY</span>
+        </div>
+
+        <div>
+          <div class="sub-head">
+            <h3>Velocity / Avg / |Accel|</h3>
+            <span class="sub-meta">12s dual-axis</span>
+          </div>
+          <div class="plot-box">
+            <svg id="dynamics-chart" viewBox="0 0 480 185" role="img" aria-label="Dual-axis chart comparing velocity, rolling average velocity, and acceleration magnitude"></svg>
+          </div>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="sub-card">
+            <div class="sub-head"><h3>Compass Radar</h3></div>
+            <svg id="directions" viewBox="0 0 240 240" role="img" aria-label="Polar compass radar showing movement counts across 8 directions"></svg>
+            <div class="sub-readout" id="dir-readout">No directional samples</div>
+          </div>
+          <div class="sub-card">
+            <div class="sub-head"><h3>Accel Crosshair</h3></div>
+            <svg id="acceleration" viewBox="0 0 240 240" role="img" aria-label="Horizontal and vertical acceleration vector crosshair"></svg>
+            <div class="sub-readout" id="accel-values">aₓ = 0 · aᵧ = 0 px/s²</div>
+          </div>
+        </div>
+        <p class="muted-note">Positive X points right; positive Y points up. Acceleration uses consecutive midpoint velocity differences (last 3 s, symmetric auto-scale).</p>
+      </section>
+
+      <!-- Right Column Bottom: System Diagnostics & Console -->
+      <section class="hud-panel panel-r2" aria-labelledby="r2-heading">
+        <div class="panel-head">
+          <h2 id="r2-heading">System Diagnostics &amp; Feed</h2>
+          <span class="panel-code">SYS-04 // LOG</span>
+        </div>
+
+        <div class="diag-matrix" id="diag-matrix" aria-label="System diagnostic status indicators"></div>
+
+        <div class="notice-bar" id="notice" role="status" aria-live="polite"></div>
+
+        <div>
+          <div class="console-head">
+            <h3 style="margin:0;font:600 0.71rem var(--font-mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)">Telemetry Console</h3>
+            <label class="follow-toggle"><input type="checkbox" id="follow-log" checked> Follow latest</label>
+          </div>
+          <div class="console" id="telemetry-log" tabindex="0" aria-label="Recent cursor sample log">Waiting for tracking data.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Full-Width Spectral Matrix Band -->
+    <section class="hud-panel spectral-band" aria-labelledby="spectral-heading">
+      <div class="panel-head">
+        <h2 id="spectral-heading">Spectral Matrix &amp; Displacement Analysis</h2>
+        <span class="panel-code" id="hist-summary">SPEC-05 // 8 BANDS</span>
+      </div>
+      <div class="spectral-grid">
+        <div class="plot-box">
+          <svg id="histogram" viewBox="0 0 620 200" role="img" aria-label="Segmented displacement spectrum histogram for the current session"></svg>
+        </div>
+        <div class="stream-bars" id="stream-bars" aria-label="Segmented live telemetry ratio bars"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Utility Deck -->
+    <div class="utility-deck">
+      <section class="hud-panel" aria-labelledby="sessions-heading">
+        <div class="panel-head">
+          <h2 id="sessions-heading">Session Archive</h2>
+          <button id="export" type="button" class="ghost">Export all as CSV</button>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="sessions-heading" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Started</th>
+                <th>Distance</th>
+                <th>Tracking time</th>
+                <th>Screen estimate</th>
+              </tr>
+            </thead>
+            <tbody id="history">
+              <tr><td colspan="4">Move your cursor or connect a stream to record your first session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="hud-panel" aria-labelledby="cal-heading">
+        <div class="panel-head">
+          <h2 id="cal-heading">Screen Calibration</h2>
+          <span class="panel-code">CAL // PPI</span>
+        </div>
+        <p class="calibration-copy">Enter your screen’s pixels per inch (PPI) to estimate cursor travel in metres. Default is 96 PPI; multi-monitor setups may vary.</p>
+        <a class="hud-link" href="https://dpi.lv/" target="_blank" rel="noopener noreferrer">Calibrate my screen at dpi.lv ↗</a>
+        <form class="calibration-form" id="calibration">
+          <label for="dpi">Screen PPI</label>
+          <input id="dpi" type="number" min="20" max="2000" step="any" value="96" required>
+          <button type="submit" class="primary">Save calibration</button>
+        </form>
+      </section>
+    </div>
+
+    <footer class="hud-footer">
+      <span id="footer-mode">Live browser pointer telemetry · 50 ms sampling · Supports incoming desktop data streams via HTTPS relay</span>
+      <a class="hud-inline-link" href="https://github.com/wo4py8w4y/MouseTrail/releases/tag/v2.0.0-preview" target="_blank" rel="noopener noreferrer">Download Windows MouseTrail.exe for system-wide desktop tracking ↗</a>
+    </footer>
+  </div>
+
+  <dialog id="stream-dialog" class="hud-dialog" closedby="any" aria-labelledby="stream-dialog-title">
+    <div class="dialog-head">
+      <h1 id="stream-dialog-title">Incoming Data Stream &amp; Google Sites Embed</h1>
+      <form method="dialog">
+        <button type="submit" class="ghost" aria-label="Close dialog">Close</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <section class="dialog-section" aria-labelledby="ds-source-heading">
+        <h2 id="ds-source-heading">1. Input Source</h2>
+        <p class="dialog-copy">Switch between live tracking inside this browser tab and an incoming telemetry stream pushed from Windows <code>MouseTrail.exe</code> or a custom endpoint.</p>
+        <div class="source-toggle-row">
+          <button type="button" id="mode-browser-btn" class="ghost" aria-pressed="true" autofocus>Browser Pointer (Live)</button>
+          <button type="button" id="mode-relay-btn" class="ghost" aria-pressed="false">Incoming Stream (Relay)</button>
+        </div>
+      </section>
+
+      <section class="dialog-section" aria-labelledby="ds-relay-heading">
+        <h2 id="ds-relay-heading">2. Receive / Publish Live Stream (HTTPS Relay)</h2>
+        <p class="dialog-copy">Enter a public read-only Channel ID to watch a live stream, or generate a new Stream Key to push telemetry from Windows and embed on Google Sites.</p>
+
+        <div class="dialog-field">
+          <label for="stream-channel-input">Channel ID (20 lowercase hex chars)</label>
+          <div class="dialog-input-row">
+            <input id="stream-channel-input" type="text" placeholder="e.g. a1b2c3d4e5f60718293a" autocomplete="off" spellcheck="false">
+            <button type="button" id="connect-relay-btn" class="primary">Connect Stream</button>
+          </div>
+        </div>
+
+        <div class="dialog-action-row">
+          <button type="button" id="gen-key-btn" class="ghost">Generate Stream Key</button>
+          <button type="button" id="test-pulse-btn" class="ghost">Send Test Pulse</button>
+        </div>
+
+        <p class="dialog-status" id="stream-dialog-status" role="status" aria-live="polite"></p>
+
+        <div id="relay-secrets" class="relay-secrets" hidden>
+          <div class="dialog-field">
+            <label for="out-channel-id">Public Read-Only Channel ID</label>
+            <div class="dialog-input-row">
+              <input id="out-channel-id" type="text" readonly>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-channel-id" aria-label="Copy Channel ID">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="dialog-field">
+            <label for="out-stream-key">Private Stream Key (keep secret)</label>
+            <div class="dialog-input-row">
+              <input id="out-stream-key" type="text" readonly>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-stream-key" aria-label="Copy Stream Key">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="dialog-field">
+            <label for="out-embed-url">Google Sites Full Page Embed URL</label>
+            <div class="dialog-input-row">
+              <input id="out-embed-url" type="text" readonly>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-embed-url" aria-label="Copy Google Sites Embed URL">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="dialog-field">
+            <label for="out-ps-cmd">Windows PowerShell Bridge Command</label>
+            <div class="dialog-input-row">
+              <textarea id="out-ps-cmd" readonly rows="2"></textarea>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="out-ps-cmd" aria-label="Copy PowerShell Bridge Command">
+                  <svg class="copy-icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.2"/><path d="M3.5 11V3.2A1.2 1.2 0 0 1 4.7 2H11"/></svg>
+                  <svg class="copy-icon icon-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5 6.4 12 13 4.5"/></svg>
+                  <span>Copy</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dialog-section" aria-labelledby="ds-custom-heading">
+        <h2 id="ds-custom-heading">3. Custom Stream Endpoint (SSE / WebSocket / HTTP JSON)</h2>
+        <div class="dialog-grid-2">
+          <div class="dialog-field">
+            <label for="custom-url-input">Endpoint URL</label>
+            <input id="custom-url-input" type="url" placeholder="https://example.com/api/stream" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="dialog-field">
+            <label for="custom-transport">Transport</label>
+            <select id="custom-transport">
+              <option value="auto">Auto detect</option>
+              <option value="sse">SSE (EventSource)</option>
+              <option value="ws">WebSocket (ws/wss)</option>
+              <option value="http">HTTP JSON polling</option>
+            </select>
+          </div>
+        </div>
+        <div class="dialog-field">
+          <label for="custom-token-input">Optional X-MouseTrail-Token</label>
+          <div class="dialog-input-row">
+            <input id="custom-token-input" type="password" placeholder="Optional auth token" autocomplete="off">
+            <button type="button" id="connect-custom-btn" class="ghost">Connect Custom</button>
+          </div>
+        </div>
+        <p class="dialog-note">Chrome 142+ and Edge 143+ block requests from cross-origin Google Sites iframes to <code>http://127.0.0.1</code>. Use the HTTPS Relay above so live Windows telemetry works reliably inside Google Sites on every browser.</p>
+      </section>
+    </div>
+  </dialog>
+
+  <script>window.__MOUSETRAIL_WEB__ = {"relayBase":"https://mousedistance.cloud.run","embeddedSingleFile":true};</script>
+  <script>
+(() => {
+  'use strict';
+
+  const webBoot = window.__MOUSETRAIL_WEB__ || {};
+  const rawRelayBase = typeof webBoot.relayBase === 'string' ? webBoot.relayBase.replace(/\/+$/, '') : '';
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('embed') === '1') {
+    document.documentElement.dataset.embed = '1';
+  }
+  const memStore = new Map();
+  function safeGet(key) {
+    try { return window.localStorage.getItem(key); } catch { return memStore.get(key) ?? null; }
+  }
+  function safeSet(key, val) {
+    try { window.localStorage.setItem(key, val); } catch { memStore.set(key, String(val)); }
+  }
+  function apiUrl(p) {
+    return rawRelayBase ? rawRelayBase + p : p;
+  }
+  function displayOrigin() {
+    if (rawRelayBase) return rawRelayBase;
+    return /^https?:/.test(window.location.origin) ? window.location.origin : '';
+  }
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const $ = (id) => document.getElementById(id);
+
+  const fmtInt = (v) => Math.round(Number.isFinite(v) ? v : 0).toLocaleString();
+  const fmtDuration = (v) => {
+    const s = Math.max(0, Math.floor(Number.isFinite(v) ? v : 0));
+    return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
+  };
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, Number.isFinite(v) ? v : min));
+
+  /* ── Theme management ─────────────────────────────────────── */
+  const VALID_THEMES = new Set(['cyberpunk', 'amber', 'cyan', 'violet', 'midnight']);
+  const THEME_STORAGE_KEY = 'mousetrail-hud-theme';
+  const THEME_META_COLOR = {
+    cyberpunk: '#050a12',
+    amber: '#0c0804',
+    cyan: '#040d14',
+    violet: '#0c0818',
+    midnight: '#0c121a',
+  };
+  const themeSelect = $('theme');
+  let lastSnapshot = null;
+
+  const paramTheme = urlParams.get('theme');
+  const savedTheme = safeGet(THEME_STORAGE_KEY);
+  if (paramTheme && VALID_THEMES.has(paramTheme)) themeSelect.value = paramTheme;
+  else if (savedTheme && VALID_THEMES.has(savedTheme)) themeSelect.value = savedTheme;
+  else themeSelect.value = 'cyberpunk';
+
+  function applyTheme(persist) {
+    const theme = VALID_THEMES.has(themeSelect.value) ? themeSelect.value : 'cyberpunk';
+    document.documentElement.dataset.theme = theme;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', THEME_META_COLOR[theme] || '#050a12');
+    if (persist) safeSet(THEME_STORAGE_KEY, theme);
+    if (lastSnapshot) renderTelemetry(lastSnapshot, true);
+  }
+  applyTheme(false);
+  themeSelect.addEventListener('change', () => applyTheme(true));
+
+  function cssVar(name, fallback) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
+  function palette() {
+    return {
+      accent: cssVar('--accent', '#22f3ff'),
+      accent2: cssVar('--accent-2', '#ff3385'),
+      accent3: cssVar('--accent-3', '#ffb830'),
+      accent4: cssVar('--accent-4', '#9d6bff'),
+      ok: cssVar('--accent-ok', '#1df2a4'),
+      danger: cssVar('--accent-danger', '#ff4769'),
+      text: cssVar('--text', '#e8f5ff'),
+      muted: cssVar('--muted', '#8cb0cc'),
+      border: cssVar('--border', '#1b445c'),
+      plot: cssVar('--plot', '#060e18'),
+      bgVoid: cssVar('--bg-void', '#050a12'),
+    };
+  }
+
+  /* ── Live HUD Clock ───────────────────────────────────────── */
+  function updateClock() {
+    const el = $('hud-clock');
+    if (!el) return;
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    el.textContent = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* ── SVG & Math helpers ───────────────────────────────────── */
+  function svgEl(type, attrs = {}, text) {
+    const node = document.createElementNS(SVG_NS, type);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function niceCeiling(value, minVal = 100) {
+    const v = Math.max(minVal, Number.isFinite(value) ? value : minVal);
+    const exp = Math.pow(10, Math.floor(Math.log10(v)));
+    const frac = v / exp;
+    const step = frac <= 1 ? 1 : frac <= 1.5 ? 1.5 : frac <= 2 ? 2 : frac <= 3 ? 3 : frac <= 5 ? 5 : 10;
+    return step * exp;
+  }
+
+  function polarToCartesian(cx, cy, r, deg) {
+    const rad = (deg * Math.PI) / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    const clampedEnd = Math.abs(endDeg - startDeg) >= 359.9 ? startDeg + 359.9 : endDeg;
+    const s = polarToCartesian(cx, cy, r, startDeg);
+    const e = polarToCartesian(cx, cy, r, clampedEnd);
+    const largeArc = Math.abs(clampedEnd - startDeg) > 180 ? 1 : 0;
+    const sweep = clampedEnd >= startDeg ? 1 : 0;
+    return `M ${s.x.toFixed(2)} ${s.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} ${sweep} ${e.x.toFixed(2)} ${e.y.toFixed(2)}`;
+  }
+
+  function catmullRomPath(pts, minY = -Infinity, maxY = Infinity) {
+    if (!pts.length) return '';
+    if (pts.length === 1) return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+    if (pts.length === 2) {
+      return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)} L ${pts[1].x.toFixed(2)} ${pts[1].y.toFixed(2)}`;
+    }
+    const tension = 0.22;
+    let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      const cp1x = p1.x + (p2.x - p0.x) * tension;
+      const cp1y = clamp(p1.y + (p2.y - p0.y) * tension, minY, maxY);
+      const cp2x = p2.x - (p3.x - p1.x) * tension;
+      const cp2y = clamp(p2.y - (p3.y - p1.y) * tension, minY, maxY);
+      d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+    return d;
+  }
+
+  /* ── Shared SVG initialization state ──────────────────────── */
+  const gaugeRefs = {};
+  let trailRefs = null;
+  let diagCells = null;
+  let streamCells = null;
+  let powerCells = null;
+  let reactorRefs = null;
+  let lastHistorySig = '';
+  let initialized = false;
+  let busy = false;
+  let connected = true;
+  let activeMode = 'browser';
+  let hasStreamData = false;
+
+  /* ── 1. Tri-Gauge Cluster ─────────────────────────────────── */
+  function buildMasterGauge() {
+    const svg = $('master-gauge');
+    if (!svg) return null;
+    svg.replaceChildren();
+    const cx = 170;
+    const cy = 142;
+    const startDeg = 135;
+    const sweepDeg = 270;
+
+    const defs = svgEl('defs');
+    const glowFilter = svgEl('filter', { id: 'mg-glow', x: '-30%', y: '-30%', width: '160%', height: '160%' });
+    glowFilter.append(svgEl('feGaussianBlur', { stdDeviation: '3.2', result: 'blur' }));
+    const merge = svgEl('feMerge');
+    merge.append(svgEl('feMergeNode', { in: 'blur' }), svgEl('feMergeNode', { in: 'SourceGraphic' }));
+    glowFilter.append(merge);
+    defs.append(glowFilter);
+
+    const arcGrad = svgEl('linearGradient', { id: 'mg-arc-grad', x1: '0%', y1: '100%', x2: '100%', y2: '0%' });
+    arcGrad.append(
+      svgEl('stop', { offset: '0%', 'stop-color': 'var(--accent)' }),
+      svgEl('stop', { offset: '55%', 'stop-color': 'var(--accent-ok)' }),
+      svgEl('stop', { offset: '82%', 'stop-color': 'var(--accent-3)' }),
+      svgEl('stop', { offset: '100%', 'stop-color': 'var(--accent-2)' })
+    );
+    defs.append(arcGrad);
+    svg.append(defs);
+
+    // Outer technical rings
+    svg.append(svgEl('circle', { cx, cy, r: 129, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '4 5', opacity: 0.7 }));
+    svg.append(svgEl('circle', { cx, cy, r: 108, fill: 'color-mix(in oklab, var(--bg-void) 86%, transparent)', stroke: 'var(--border)', 'stroke-width': 1.2 }));
+    svg.append(svgEl('circle', { cx, cy, r: 78, fill: 'color-mix(in oklab, var(--panel) 60%, var(--bg-void))', stroke: 'var(--border-glow)', 'stroke-width': 0.9, opacity: 0.45 }));
+
+    // Outer curved LED wing segments (14 left = Active %, 14 right = Peak ratio)
+    const wingCount = 14;
+    const leftSegs = [];
+    const rightSegs = [];
+    for (let i = 0; i < wingCount; i++) {
+      const ratio = i / (wingCount - 1);
+      const angL = 136 + ratio * 88;
+      const p1L = polarToCartesian(cx, cy, 113, angL);
+      const p2L = polarToCartesian(cx, cy, 125, angL);
+      const segL = svgEl('line', { x1: p1L.x, y1: p1L.y, x2: p2L.x, y2: p2L.y, 'stroke-width': 4.2, 'stroke-linecap': 'butt', opacity: 0.2 });
+      leftSegs.push(segL);
+      svg.append(segL);
+
+      const angR = 44 - ratio * 88;
+      const p1R = polarToCartesian(cx, cy, 113, angR);
+      const p2R = polarToCartesian(cx, cy, 125, angR);
+      const segR = svgEl('line', { x1: p1R.x, y1: p1R.y, x2: p2R.x, y2: p2R.y, 'stroke-width': 4.2, 'stroke-linecap': 'butt', opacity: 0.2 });
+      rightSegs.push(segR);
+      svg.append(segR);
+    }
+
+    // Track & Active arc
+    svg.append(svgEl('path', {
+      d: arcPath(cx, cy, 94, startDeg, startDeg + sweepDeg),
+      fill: 'none', stroke: 'color-mix(in oklab, var(--border) 60%, var(--bg-void))',
+      'stroke-width': 9, 'stroke-linecap': 'butt',
+    }));
+
+    const activeArc = svgEl('path', {
+      d: arcPath(cx, cy, 94, startDeg, startDeg + 0.1),
+      fill: 'none', stroke: 'url(#mg-arc-grad)', 'stroke-width': 9,
+      'stroke-linecap': 'butt', filter: 'url(#mg-glow)',
+    });
+    svg.append(activeArc);
+
+    // Tick marks & dynamic labels cleanly positioned in empty ring band (r=63)
+    const tickLabels = [];
+    for (let i = 0; i <= 20; i++) {
+      const major = i % 4 === 0;
+      const deg = startDeg + (i / 20) * sweepDeg;
+      const inner = polarToCartesian(cx, cy, major ? 80 : 85, deg);
+      const outer = polarToCartesian(cx, cy, 99, deg);
+      svg.append(svgEl('line', {
+        x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y,
+        stroke: major ? 'var(--text)' : 'var(--muted)',
+        'stroke-width': major ? 1.8 : 0.9, opacity: major ? 0.9 : 0.55,
+      }));
+      if (major) {
+        const lp = polarToCartesian(cx, cy, 63, deg);
+        const lbl = svgEl('text', {
+          x: lp.x, y: lp.y + 3, fill: 'var(--muted)',
+          'font-size': 9, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+        }, '0');
+        tickLabels.push(lbl);
+        svg.append(lbl);
+      }
+    }
+
+    // Peak marker dot
+    const peakDot = svgEl('circle', {
+      cx, cy: cy - 94, r: 4, fill: 'var(--accent-2)',
+      stroke: 'var(--bg-void)', 'stroke-width': 1.2, opacity: 0,
+    });
+    svg.append(peakDot);
+
+    // Needle group rotated around center
+    const needleGroup = svgEl('g', {
+      class: 'gauge-needle',
+      style: `transform-origin:${cx}px ${cy}px;transform:rotate(${startDeg - 270}deg)`,
+    });
+    needleGroup.append(svgEl('line', {
+      x1: cx, y1: cy, x2: cx, y2: cy - 86,
+      stroke: 'var(--accent-2)', 'stroke-width': 2.6, 'stroke-linecap': 'round', filter: 'url(#mg-glow)',
+    }));
+    needleGroup.append(svgEl('circle', { cx, cy: cy - 84, r: 2.5, fill: 'var(--text)' }));
+    svg.append(needleGroup);
+
+    // Center digital readout plaque
+    svg.append(svgEl('circle', { cx, cy, r: 47, fill: 'var(--bg-void)', stroke: 'var(--border-glow)', 'stroke-width': 1.1, opacity: 0.95 }));
+    svg.append(svgEl('text', {
+      x: cx, y: cy - 19, fill: 'var(--accent)', 'font-size': 7.5,
+      'font-family': 'var(--font-mono)', 'letter-spacing': '0.12em', 'text-anchor': 'middle',
+    }, 'CURSOR VEL'));
+    const valueText = svgEl('text', {
+      x: cx, y: cy + 10, fill: 'var(--text)', 'font-size': 28, 'font-weight': 700,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+    }, '0');
+    svg.append(valueText);
+    svg.append(svgEl('text', {
+      x: cx, y: cy + 26, fill: 'var(--muted)', 'font-size': 8.5,
+      'font-family': 'var(--font-mono)', 'letter-spacing': '0.14em', 'text-anchor': 'middle',
+    }, 'PX / SEC'));
+
+    // Bottom wing labels
+    svg.append(svgEl('text', {
+      x: cx - 78, y: 256, fill: 'var(--accent)', 'font-size': 8,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle', 'letter-spacing': '0.1em',
+    }, 'ACTIVE %'));
+    svg.append(svgEl('text', {
+      x: cx + 78, y: 256, fill: 'var(--accent-2)', 'font-size': 8,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle', 'letter-spacing': '0.1em',
+    }, 'PEAK RATIO'));
+    const scaleText = svgEl('text', {
+      x: cx, y: 256, fill: 'var(--muted)', 'font-size': 8,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+    }, 'MAX 1,000');
+    svg.append(scaleText);
+
+    return { cx, cy, startDeg, sweepDeg, activeArc, tickLabels, peakDot, needleGroup, valueText, scaleText, leftSegs, rightSegs };
+  }
+
+  function buildMiniDial(id, title, unit, accentVar, maxLabel) {
+    const svg = $(id);
+    if (!svg) return null;
+    svg.replaceChildren();
+    const cx = 75;
+    const cy = 78;
+    const startDeg = 135;
+    const sweepDeg = 270;
+
+    svg.append(svgEl('circle', { cx, cy, r: 60, fill: 'color-mix(in oklab, var(--bg-void) 84%, transparent)', stroke: 'var(--border)', 'stroke-width': 1 }));
+    svg.append(svgEl('path', {
+      d: arcPath(cx, cy, 48, startDeg, startDeg + sweepDeg),
+      fill: 'none', stroke: 'color-mix(in oklab, var(--border) 60%, var(--bg-void))', 'stroke-width': 7,
+    }));
+    const activeArc = svgEl('path', {
+      d: arcPath(cx, cy, 48, startDeg, startDeg + 0.1),
+      fill: 'none', stroke: accentVar, 'stroke-width': 7,
+    });
+    svg.append(activeArc);
+
+    for (let i = 0; i <= 10; i++) {
+      const major = i % 2 === 0;
+      const deg = startDeg + (i / 10) * sweepDeg;
+      const p1 = polarToCartesian(cx, cy, major ? 39 : 42, deg);
+      const p2 = polarToCartesian(cx, cy, 52, deg);
+      svg.append(svgEl('line', {
+        x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+        stroke: major ? 'var(--text)' : 'var(--muted)', 'stroke-width': major ? 1.4 : 0.8, opacity: major ? 0.85 : 0.5,
+      }));
+    }
+
+    const needleGroup = svgEl('g', {
+      class: 'gauge-needle',
+      style: `transform-origin:${cx}px ${cy}px;transform:rotate(-135deg)`,
+    });
+    needleGroup.append(svgEl('line', {
+      x1: cx, y1: cy, x2: cx, y2: cy - 41,
+      stroke: accentVar, 'stroke-width': 2.2, 'stroke-linecap': 'round',
+    }));
+    svg.append(needleGroup);
+
+    svg.append(svgEl('circle', { cx, cy, r: 26, fill: 'var(--bg-void)', stroke: 'var(--border)', 'stroke-width': 1 }));
+    svg.append(svgEl('text', {
+      x: cx, y: 18, fill: 'var(--muted)', 'font-size': 8.5,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle', 'letter-spacing': '0.12em',
+    }, title));
+    const valueText = svgEl('text', {
+      x: cx, y: cy + 5, fill: 'var(--text)', 'font-size': 14.5, 'font-weight': 700,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+    }, '0');
+    svg.append(valueText);
+    svg.append(svgEl('text', {
+      x: cx, y: cy + 17, fill: accentVar, 'font-size': 8,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+    }, unit));
+    const maxText = svgEl('text', {
+      x: cx, y: 136, fill: 'var(--muted)', 'font-size': 7.5,
+      'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+    }, maxLabel);
+    svg.append(maxText);
+
+    return { cx, cy, startDeg, sweepDeg, activeArc, needleGroup, valueText, maxText };
+  }
+
+  function updateTriGauges(s, last, currentSpeed, sampleRate) {
+    if (!gaugeRefs.master) gaugeRefs.master = buildMasterGauge();
+    if (!gaugeRefs.poll) gaugeRefs.poll = buildMiniDial('poll-dial', 'POLL RATE', 'HZ', 'var(--accent-ok)', '0 – 30 HZ');
+    if (!gaugeRefs.step) gaugeRefs.step = buildMiniDial('step-dial', 'STEP DIST', 'PX', 'var(--accent-3)', 'MAX 100');
+
+    const p = palette();
+    const peakSpeed = Math.max(0, s.max_speed || 0);
+    const gaugeMax = niceCeiling(Math.max(1000, peakSpeed * 1.15, currentSpeed * 1.15), 1000);
+    const speedRatio = clamp(currentSpeed / gaugeMax, 0, 1);
+    const peakRatio = clamp(peakSpeed / gaugeMax, 0, 1);
+    const activePct = s.seconds > 0 ? clamp((s.moving_seconds / s.seconds) * 100, 0, 100) : 0;
+
+    // Master gauge update
+    const mg = gaugeRefs.master;
+    mg.activeArc.setAttribute('d', arcPath(mg.cx, mg.cy, 94, mg.startDeg, mg.startDeg + Math.max(0.2, speedRatio * mg.sweepDeg)));
+    mg.needleGroup.style.transform = `rotate(${-135 + speedRatio * 270}deg)`;
+    mg.valueText.textContent = fmtInt(currentSpeed);
+    mg.scaleText.textContent = `MAX ${fmtInt(gaugeMax)}`;
+    mg.tickLabels.forEach((lbl, idx) => {
+      const val = (idx / (mg.tickLabels.length - 1)) * gaugeMax;
+      lbl.textContent = gaugeMax >= 10000 && val >= 1000 ? `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k` : fmtInt(val);
+    });
+    if (peakSpeed > 0) {
+      const pp = polarToCartesian(mg.cx, mg.cy, 94, mg.startDeg + peakRatio * mg.sweepDeg);
+      mg.peakDot.setAttribute('cx', pp.x.toFixed(2));
+      mg.peakDot.setAttribute('cy', pp.y.toFixed(2));
+      mg.peakDot.setAttribute('opacity', '1');
+    } else {
+      mg.peakDot.setAttribute('opacity', '0');
+    }
+    const leftLit = Math.round((activePct / 100) * mg.leftSegs.length);
+    mg.leftSegs.forEach((seg, i) => {
+      const on = i < leftLit;
+      seg.setAttribute('stroke', on ? (i > 10 ? p.ok : p.accent) : p.border);
+      seg.setAttribute('opacity', on ? '0.95' : '0.2');
+    });
+    const rightLit = Math.round(peakRatio * mg.rightSegs.length);
+    mg.rightSegs.forEach((seg, i) => {
+      const on = i < rightLit;
+      seg.setAttribute('stroke', on ? (i > 9 ? p.accent2 : i > 5 ? p.accent3 : p.accent4) : p.border);
+      seg.setAttribute('opacity', on ? '0.95' : '0.2');
+    });
+
+    // Poll rate mini dial (0–30 Hz)
+    const pd = gaugeRefs.poll;
+    const pollRatio = clamp(sampleRate / 30, 0, 1);
+    pd.activeArc.setAttribute('d', arcPath(pd.cx, pd.cy, 48, pd.startDeg, pd.startDeg + Math.max(0.2, pollRatio * pd.sweepDeg)));
+    pd.needleGroup.style.transform = `rotate(${-135 + pollRatio * 270}deg)`;
+    pd.valueText.textContent = sampleRate > 0 ? sampleRate.toFixed(1) : '0.0';
+
+    // Step mini dial
+    const sd = gaugeRefs.step;
+    const curStep = last ? last.distance : 0;
+    const stepMax = niceCeiling(Math.max(100, s.max_step || 0, curStep), 100);
+    const stepRatio = clamp(curStep / stepMax, 0, 1);
+    sd.activeArc.setAttribute('d', arcPath(sd.cx, sd.cy, 48, sd.startDeg, sd.startDeg + Math.max(0.2, stepRatio * sd.sweepDeg)));
+    sd.needleGroup.style.transform = `rotate(${-135 + stepRatio * 270}deg)`;
+    sd.valueText.textContent = curStep >= 100 ? fmtInt(curStep) : curStep.toFixed(1);
+    sd.maxText.textContent = `MAX ${fmtInt(stepMax)}`;
+
+    return gaugeMax;
+  }
+
+  /* ── 2. Holographic Isometric Cursor Trail Viewport ───────── */
+  function buildTrailViewport() {
+    const svg = $('trail-viewport');
+    if (!svg) return null;
+    svg.replaceChildren();
+    const defs = svgEl('defs');
+    const blur = svgEl('filter', { id: 'holo-blur', x: '-20%', y: '-20%', width: '140%', height: '140%' });
+    blur.append(svgEl('feGaussianBlur', { stdDeviation: '2.8', result: 'b' }));
+    const merge = svgEl('feMerge');
+    merge.append(svgEl('feMergeNode', { in: 'b' }), svgEl('feMergeNode', { in: 'SourceGraphic' }));
+    blur.append(merge);
+    defs.append(blur);
+
+    const floorGrad = svgEl('radialGradient', { id: 'holo-floor', cx: '50%', cy: '62%', r: '52%' });
+    floorGrad.append(
+      svgEl('stop', { offset: '0%', 'stop-color': 'var(--accent)', 'stop-opacity': '0.16' }),
+      svgEl('stop', { offset: '100%', 'stop-color': 'var(--accent)', 'stop-opacity': '0' })
+    );
+    defs.append(floorGrad);
+    svg.append(defs);
+
+    // Subtle isometric wireframe floor
+    const grid = svgEl('g', { opacity: 0.45 });
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      const topX = 120 + t * 320;
+      const botX = 24 + t * 512;
+      grid.append(svgEl('line', { x1: topX, y1: 118, x2: botX, y2: 238, stroke: 'var(--border)', 'stroke-width': 0.9 }));
+    }
+    for (let j = 0; j <= 6; j++) {
+      const t = j / 6;
+      const p = t * t * 0.55 + t * 0.45;
+      const y = 118 + p * 120;
+      const xInset = (1 - p) * 96;
+      grid.append(svgEl('line', { x1: 24 + xInset, y1: y, x2: 536 - xInset, y2: y, stroke: 'var(--border)', 'stroke-width': 0.9 }));
+    }
+    svg.append(grid);
+
+    // Calibration rings on floor
+    svg.append(svgEl('ellipse', { cx: 280, cy: 178, rx: 196, ry: 50, fill: 'url(#holo-floor)', stroke: 'var(--border-glow)', 'stroke-width': 0.9, opacity: 0.45 }));
+    svg.append(svgEl('ellipse', { cx: 280, cy: 178, rx: 122, ry: 31, fill: 'none', stroke: 'var(--border-glow)', 'stroke-width': 0.8, 'stroke-dasharray': '5 5', opacity: 0.45 }));
+    svg.append(svgEl('ellipse', { cx: 280, cy: 178, rx: 52, ry: 13, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 0.8, opacity: 0.4 }));
+
+    // Crosshairs
+    svg.append(svgEl('line', { x1: 72, y1: 178, x2: 488, y2: 178, stroke: 'var(--border-glow)', 'stroke-width': 0.7, opacity: 0.25 }));
+    svg.append(svgEl('line', { x1: 280, y1: 126, x2: 280, y2: 230, stroke: 'var(--border-glow)', 'stroke-width': 0.7, opacity: 0.25 }));
+
+    const dataLayer = svgEl('g', { class: 'trail-data' });
+    svg.append(dataLayer);
+    return { dataLayer };
+  }
+
+  function velColor(ratio, p) {
+    if (ratio < 0.35) return p.accent;
+    if (ratio < 0.65) return p.ok;
+    if (ratio < 0.85) return p.accent3;
+    return p.accent2;
+  }
+
+  function renderTrailHologram(samples, s, gaugeMax) {
+    if (!trailRefs) trailRefs = buildTrailViewport();
+    const layer = trailRefs.dataLayer;
+    layer.replaceChildren();
+    const p = palette();
+
+    if (samples.length < 2) {
+      // Clean standby reticle
+      layer.append(svgEl('circle', { cx: 280, cy: 112, r: 22, fill: 'none', stroke: p.accent, 'stroke-width': 1, 'stroke-dasharray': '6 5', opacity: 0.55 }));
+      layer.append(svgEl('line', { x1: 280, y1: 134, x2: 280, y2: 178, stroke: p.accent, 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.45 }));
+      layer.append(svgEl('circle', { cx: 280, cy: 178, r: 3.5, fill: p.accent, opacity: 0.7 }));
+      layer.append(svgEl('text', {
+        x: 280, y: 116, fill: p.muted, 'font-size': 10, 'font-family': 'var(--font-mono)',
+        'text-anchor': 'middle', 'letter-spacing': '0.14em',
+      }, 'STANDBY'));
+      $('trail-meta').textContent = activeMode === 'browser' ? 'Move cursor to project live trajectory' : 'Awaiting incoming stream coordinates';
+      return;
+    }
+
+    const xs = samples.map((t) => t.x);
+    const ys = samples.map((t) => t.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const rawW = maxX - minX;
+    const rawH = maxY - minY;
+    const spanW = Math.max(200, rawW);
+    const spanH = Math.max(120, rawH);
+    const cxData = (minX + maxX) / 2;
+    const cyData = (minY + maxY) / 2;
+
+    const plotW = 360;
+    const plotH = 148;
+    const scale = Math.min(plotW / spanW, plotH / spanH);
+
+    // Subtle elevation based on velocity maps screen path into a hovering hologram above the floor
+    const project = (t) => {
+      const nx = (t.x - cxData) * scale;
+      const ny = (t.y - cyData) * scale;
+      const isoX = 280 + nx * 0.96 - ny * 0.22;
+      const floorY = 178 + ny * 0.34;
+      const elev = 62 + clamp(t.speed / gaugeMax, 0, 1) * 44;
+      return { x: clamp(isoX, 46, 514), y: clamp(floorY - elev, 26, 168), fx: clamp(isoX, 46, 514), fy: clamp(floorY, 126, 224) };
+    };
+
+    const projected = samples.map(project);
+
+    // Shadow path projected on floor plane
+    const shadowPts = projected.map((pt) => `${pt.fx.toFixed(1)},${pt.fy.toFixed(1)}`).join(' ');
+    layer.append(svgEl('polyline', {
+      points: shadowPts, fill: 'none', stroke: p.accent, 'stroke-width': 1.2, opacity: 0.22,
+    }));
+
+    // Velocity-colored elevated trail segments with taper
+    const n = samples.length;
+    for (let i = 1; i < n; i++) {
+      const prev = projected[i - 1];
+      const cur = projected[i];
+      const age = i / (n - 1);
+      const speedRatio = clamp(samples[i].speed / gaugeMax, 0, 1);
+      const col = velColor(speedRatio, p);
+      layer.append(svgEl('line', {
+        x1: prev.x.toFixed(1), y1: prev.y.toFixed(1),
+        x2: cur.x.toFixed(1), y2: cur.y.toFixed(1),
+        stroke: col,
+        'stroke-width': (1 + age * 2.8).toFixed(2),
+        'stroke-linecap': 'round',
+        opacity: (0.14 + age * 0.86).toFixed(2),
+        filter: age > 0.72 ? 'url(#holo-blur)' : null,
+      }));
+    }
+
+    // Live targeting reticle & drop line to floor
+    const last = samples.at(-1);
+    const tip = projected.at(-1);
+    layer.append(svgEl('line', {
+      x1: tip.x.toFixed(1), y1: tip.y.toFixed(1),
+      x2: tip.fx.toFixed(1), y2: tip.fy.toFixed(1),
+      stroke: p.accent2, 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.75,
+    }));
+    layer.append(svgEl('circle', { cx: tip.fx.toFixed(1), cy: tip.fy.toFixed(1), r: 4, fill: 'none', stroke: p.accent2, 'stroke-width': 1.3 }));
+    layer.append(svgEl('circle', { cx: tip.x.toFixed(1), cy: tip.y.toFixed(1), r: 10, fill: 'none', stroke: p.accent, 'stroke-width': 1.1, opacity: 0.8 }));
+    layer.append(svgEl('circle', { cx: tip.x.toFixed(1), cy: tip.y.toFixed(1), r: 3.8, fill: p.text, filter: 'url(#holo-blur)' }));
+
+    // Heading label
+    let headingText = '—';
+    if (last.distance > 0) {
+      const deg = ((Math.atan2(-last.dy, last.dx) * 180) / Math.PI + 360) % 360;
+      headingText = `${deg.toFixed(0)}°`;
+    }
+
+    // 4 real HUD callouts pinned to corners (guaranteed non-overlapping)
+    const callouts = [
+      { x: 14, y: 20, anchor: 'start', label: `POS  (${last.x}, ${last.y})`, color: p.accent },
+      { x: 546, y: 20, anchor: 'end', label: `HEADING  ${headingText}`, color: p.ok },
+      { x: 14, y: 240, anchor: 'start', label: `SPAN  ${Math.round(rawW)} × ${Math.round(rawH)} px`, color: p.accent3 },
+      { x: 546, y: 240, anchor: 'end', label: `STEP  ${last.distance.toFixed(1)} px`, color: p.accent2 },
+    ];
+    for (const c of callouts) {
+      layer.append(svgEl('text', {
+        x: c.x, y: c.y, fill: c.color, 'font-size': 9.5, 'font-family': 'var(--font-mono)',
+        'text-anchor': c.anchor, 'letter-spacing': '0.06em',
+      }, c.label));
+    }
+
+    $('trail-meta').textContent = `${samples.length} buffered pts · span ${Math.round(rawW)}×${Math.round(rawH)} px`;
+  }
+
+  /* ── 3. Smooth Gradient Waveform Charts ───────────────────── */
+  function renderWaveform(id, samples, getter, opts) {
+    const svg = $(id);
+    if (!svg) return;
+    svg.replaceChildren();
+    const p = palette();
+    const vb = svg.getAttribute('viewBox').split(' ').map(Number);
+    const W = vb[2];
+    const H = vb[3];
+    const padL = 46;
+    const padR = 12;
+    const padT = 14;
+    const padB = 20;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const bottomY = padT + plotH;
+
+    const gradId = `${id}-grad`;
+    const glowId = `${id}-glow`;
+    const defs = svgEl('defs');
+    const grad = svgEl('linearGradient', { id: gradId, x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+    grad.append(
+      svgEl('stop', { offset: '0%', 'stop-color': opts.color, 'stop-opacity': '0.38' }),
+      svgEl('stop', { offset: '100%', 'stop-color': opts.color, 'stop-opacity': '0.02' })
+    );
+    defs.append(grad);
+
+    const glow = svgEl('filter', { id: glowId, x: '-10%', y: '-25%', width: '120%', height: '150%' });
+    glow.append(svgEl('feGaussianBlur', { stdDeviation: '2.2', result: 'b' }));
+    const m = svgEl('feMerge');
+    m.append(svgEl('feMergeNode', { in: 'b' }), svgEl('feMergeNode', { in: 'SourceGraphic' }));
+    glow.append(m);
+    defs.append(glow);
+    svg.append(defs);
+
+    const rawVals = samples.map(getter).filter(Number.isFinite);
+    const maxVal = niceCeiling(
+      Math.max(opts.minCeil || 10, ...rawVals, opts.referenceLine ? opts.referenceLine * 1.4 : 0),
+      opts.minCeil || 10
+    );
+
+    // Subtle horizontal grid + labels
+    const rows = 3;
+    for (let i = 0; i <= rows; i++) {
+      const y = padT + (i / rows) * plotH;
+      svg.append(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: p.border, 'stroke-width': 0.8, 'stroke-dasharray': i === rows ? null : '3 4', opacity: 0.75 }));
+      const labelVal = maxVal * (1 - i / rows);
+      svg.append(svgEl('text', {
+        x: padL - 6, y: y + 3, fill: p.muted, 'font-size': 9.2,
+        'font-family': 'var(--font-mono)', 'text-anchor': 'end',
+      }, labelVal >= 100 ? fmtInt(labelVal) : labelVal.toFixed(0)));
+    }
+
+    // Vertical time ticks (0..12s)
+    for (let i = 0; i <= 4; i++) {
+      const x = padL + (i / 4) * plotW;
+      svg.append(svgEl('line', { x1: x, y1: padT, x2: x, y2: bottomY, stroke: p.border, 'stroke-width': 0.6, opacity: 0.4 }));
+      svg.append(svgEl('text', {
+        x, y: H - 5, fill: p.muted, 'font-size': 8.5,
+        'font-family': 'var(--font-mono)', 'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle',
+      }, `−${12 - i * 3}s`));
+    }
+
+    // Nominal reference line (e.g., 50 ms)
+    if (opts.referenceLine && opts.referenceLine <= maxVal) {
+      const ry = bottomY - (opts.referenceLine / maxVal) * plotH;
+      const lblY = Math.max(padT + 9, ry - 5);
+      svg.append(svgEl('line', { x1: padL, y1: ry, x2: W - padR, y2: ry, stroke: p.ok, 'stroke-width': 1, 'stroke-dasharray': '5 4', opacity: 0.78 }));
+      svg.append(svgEl('rect', { x: padL + 4, y: lblY - 8.5, width: 68, height: 11.5, rx: 2, fill: p.bgVoid, opacity: 0.88 }));
+      svg.append(svgEl('text', { x: padL + 8, y: lblY, fill: p.ok, 'font-size': 8.2, 'font-family': 'var(--font-mono)', 'text-anchor': 'start' }, `${opts.referenceLine} ms nom.`));
+    }
+
+    if (!samples.length) return;
+    const end = samples.at(-1).timestamp;
+    const start = Math.max(0, end - 12);
+    const span = Math.max(1, end - start);
+
+    const pts = samples.map((t) => ({
+      x: padL + clamp((t.timestamp - start) / span, 0, 1) * plotW,
+      y: clamp(bottomY - clamp(getter(t), 0, maxVal) / maxVal * plotH, padT, bottomY),
+      v: getter(t),
+    }));
+
+    const lineD = catmullRomPath(pts, padT, bottomY);
+    const areaD = `${lineD} L ${pts.at(-1).x.toFixed(2)} ${bottomY} L ${pts[0].x.toFixed(2)} ${bottomY} Z`;
+    svg.append(svgEl('path', { d: areaD, fill: `url(#${gradId})` }));
+    svg.append(svgEl('path', { d: lineD, fill: 'none', stroke: opts.color, 'stroke-width': 1.9, filter: `url(#${glowId})` }));
+
+    // Highlight peak point & live tip
+    let peak = pts[0];
+    for (const pt of pts) if (pt.v > peak.v) peak = pt;
+    if (peak.v > 0) {
+      svg.append(svgEl('circle', { cx: peak.x.toFixed(1), cy: peak.y.toFixed(1), r: 2.8, fill: p.accent3 }));
+    }
+    const tip = pts.at(-1);
+    svg.append(svgEl('circle', { cx: tip.x.toFixed(1), cy: tip.y.toFixed(1), r: 3.6, fill: p.text, stroke: opts.color, 'stroke-width': 1.5 }));
+  }
+
+  /* ── 4. Dual-Axis Dynamics Chart (Velocity + Avg + |Accel|) ─ */
+  function renderDynamicsChart(samples) {
+    const svg = $('dynamics-chart');
+    if (!svg) return;
+    svg.replaceChildren();
+    const p = palette();
+    const W = 480;
+    const H = 185;
+    const padL = 44;
+    const padR = 44;
+    const padT = 20;
+    const padB = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const bottomY = padT + plotH;
+
+    // Legend row at top
+    const legend = [
+      { x: padL, label: 'VEL (px/s)', color: p.accent },
+      { x: padL + 84, label: 'AVG-5', color: p.accent3 },
+      { x: W - padR, label: '|ACCEL| (px/s²)', color: p.accent2, anchor: 'end' },
+    ];
+    for (const item of legend) {
+      svg.append(svgEl('text', {
+        x: item.x, y: 12, fill: item.color, 'font-size': 8.5,
+        'font-family': 'var(--font-mono)', 'text-anchor': item.anchor || 'start',
+      }, `● ${item.label}`));
+    }
+
+    const vMax = niceCeiling(Math.max(200, ...samples.map((t) => t.speed)), 200);
+    const accels = samples.map((t) => (t.ax !== null && t.ay !== null ? Math.hypot(t.ax, t.ay) : 0));
+    const aMax = niceCeiling(Math.max(1000, ...accels), 1000);
+
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (i / 3) * plotH;
+      svg.append(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: p.border, 'stroke-width': 0.8, 'stroke-dasharray': i === 3 ? null : '3 4', opacity: 0.7 }));
+      svg.append(svgEl('text', { x: padL - 5, y: y + 3, fill: p.accent, 'font-size': 8.5, 'font-family': 'var(--font-mono)', 'text-anchor': 'end' }, fmtInt(vMax * (1 - i / 3))));
+      const aLbl = aMax * (1 - i / 3);
+      svg.append(svgEl('text', { x: W - padR + 5, y: y + 3, fill: p.accent2, 'font-size': 8.5, 'font-family': 'var(--font-mono)', 'text-anchor': 'start' }, aLbl >= 1000 ? `${(aLbl / 1000).toFixed(aLbl % 1000 === 0 ? 0 : 1)}k` : fmtInt(aLbl)));
+    }
+
+    if (!samples.length) return;
+    const end = samples.at(-1).timestamp;
+    const start = Math.max(0, end - 12);
+    const span = Math.max(1, end - start);
+
+    const vPts = [];
+    const avgPts = [];
+    const aPts = [];
+    for (let i = 0; i < samples.length; i++) {
+      const t = samples[i];
+      const x = padL + clamp((t.timestamp - start) / span, 0, 1) * plotW;
+      vPts.push({ x, y: clamp(bottomY - (t.speed / vMax) * plotH, padT, bottomY) });
+
+      let sum = 0;
+      let count = 0;
+      for (let k = Math.max(0, i - 4); k <= i; k++) { sum += samples[k].speed; count++; }
+      avgPts.push({ x, y: clamp(bottomY - (sum / count / vMax) * plotH, padT, bottomY) });
+
+      const am = accels[i];
+      aPts.push({ x, y: clamp(bottomY - (am / aMax) * plotH, padT, bottomY) });
+    }
+
+    svg.append(svgEl('path', { d: catmullRomPath(aPts, padT, bottomY), fill: 'none', stroke: p.accent2, 'stroke-width': 1.4, opacity: 0.78 }));
+    svg.append(svgEl('path', { d: catmullRomPath(vPts, padT, bottomY), fill: 'none', stroke: p.accent, 'stroke-width': 1.9 }));
+    svg.append(svgEl('path', { d: catmullRomPath(avgPts, padT, bottomY), fill: 'none', stroke: p.accent3, 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }));
+
+    for (let i = 0; i <= 4; i++) {
+      const x = padL + (i / 4) * plotW;
+      svg.append(svgEl('text', { x, y: H - 6, fill: p.muted, 'font-size': 8.5, 'font-family': 'var(--font-mono)', 'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle' }, `−${12 - i * 3}s`));
+    }
+  }
+
+  /* ── 5. Activity Progress Ring + Horizontal Load Bars ─────── */
+  function renderActivityCluster(s, last, currentSpeed, gaugeMax, dtMs) {
+    const pct = s.seconds > 0 ? clamp((s.moving_seconds / s.seconds) * 100, 0, 100) : 0;
+    const ring = $('activity-ring');
+    const txt = `${pct.toFixed(1)}% moving · ${(100 - pct).toFixed(1)}% stationary`;
+    ring.value = pct;
+    ring.setAttribute('aria-valuetext', txt);
+    ring.style.setProperty('--value', pct.toFixed(2));
+    $('activity-pct').textContent = `${pct.toFixed(1)}%`;
+    $('activity-value').textContent = txt;
+
+    const velLoad = clamp((currentSpeed / Math.max(1, gaugeMax)) * 100, 0, 100);
+    const stepLoad = last ? clamp((last.distance / Math.max(10, s.max_step || 50)) * 100, 0, 100) : 0;
+    const pollStab = last ? clamp(100 - Math.abs(dtMs - 50) * 1.6, 0, 100) : 0;
+
+    $('bar-vel').style.inlineSize = `${velLoad.toFixed(1)}%`;
+    $('bar-vel-val').textContent = `${velLoad.toFixed(0)}%`;
+    $('bar-step').style.inlineSize = `${stepLoad.toFixed(1)}%`;
+    $('bar-step-val').textContent = `${stepLoad.toFixed(0)}%`;
+    $('bar-poll').style.inlineSize = `${pollStab.toFixed(1)}%`;
+    $('bar-poll-val').textContent = `${pollStab.toFixed(0)}%`;
+  }
+
+  /* ── 6. 8-Way Polar Compass Radar Rose ────────────────────── */
+  const DIR_LABELS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+  const DIR_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]; // matches Program.cs Math.Atan2(dy, dx)
+
+  function renderCompassRose(directions, last) {
+    const svg = $('directions');
+    if (!svg) return;
+    svg.replaceChildren();
+    const p = palette();
+    const cx = 120;
+    const cy = 120;
+    const maxR = 84;
+
+    for (const r of [28, 56, 84]) {
+      svg.append(svgEl('circle', { cx, cy, r, fill: 'none', stroke: p.border, 'stroke-width': 0.9, 'stroke-dasharray': r === 84 ? null : '3 4', opacity: 0.75 }));
+    }
+    for (let i = 0; i < 8; i++) {
+      const outer = polarToCartesian(cx, cy, maxR, DIR_ANGLES[i]);
+      svg.append(svgEl('line', { x1: cx, y1: cy, x2: outer.x, y2: outer.y, stroke: p.border, 'stroke-width': 0.7, opacity: 0.55 }));
+      const lp = polarToCartesian(cx, cy, maxR + 17, DIR_ANGLES[i]);
+      svg.append(svgEl('text', {
+        x: lp.x, y: lp.y + 3.5, fill: i % 2 === 0 ? p.accent : p.muted,
+        'font-size': i % 2 === 0 ? 10 : 8.5, 'font-weight': i % 2 === 0 ? 700 : 500,
+        'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+      }, DIR_LABELS[i]));
+    }
+
+    const vals = Array.isArray(directions) && directions.length === 8 ? directions : Array(8).fill(0);
+    const maxCount = Math.max(1, ...vals);
+    const total = vals.reduce((a, b) => a + b, 0);
+    let topIdx = 0;
+    for (let i = 1; i < 8; i++) if (vals[i] > vals[topIdx]) topIdx = i;
+
+    for (let i = 0; i < 8; i++) {
+      if (vals[i] <= 0) continue;
+      const r = Math.max(8, (vals[i] / maxCount) * maxR);
+      const a0 = DIR_ANGLES[i] - 19;
+      const a1 = DIR_ANGLES[i] + 19;
+      const p1 = polarToCartesian(cx, cy, r, a0);
+      const p2 = polarToCartesian(cx, cy, r, a1);
+      const d = `M ${cx} ${cy} L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} Z`;
+      const isTop = i === topIdx;
+      svg.append(svgEl('path', {
+        d,
+        fill: isTop ? p.accent : p.accent4,
+        'fill-opacity': isTop ? '0.45' : '0.28',
+        stroke: isTop ? p.accent : p.accent4,
+        'stroke-width': isTop ? 1.5 : 1,
+      }));
+    }
+
+    // Live instantaneous heading needle
+    if (last && last.distance > 0) {
+      const deg = (Math.atan2(last.dy, last.dx) * 180) / Math.PI;
+      const tip = polarToCartesian(cx, cy, maxR - 4, deg);
+      svg.append(svgEl('line', { x1: cx, y1: cy, x2: tip.x, y2: tip.y, stroke: p.accent2, 'stroke-width': 2, 'stroke-linecap': 'round' }));
+      svg.append(svgEl('circle', { cx: tip.x, cy: tip.y, r: 3.5, fill: p.accent2 }));
+    }
+    svg.append(svgEl('circle', { cx, cy, r: 3, fill: p.text }));
+
+    $('dir-readout').textContent = total > 0
+      ? `Dominant: ${DIR_LABELS[topIdx]} (${fmtInt(vals[topIdx])} · ${((vals[topIdx] / total) * 100).toFixed(0)}%)`
+      : 'No directional samples';
+  }
+
+  /* ── 7. Tactical XY Acceleration Crosshair ────────────────── */
+  function renderAccelerationCrosshair(samples) {
+    const svg = $('acceleration');
+    if (!svg) return;
+    svg.replaceChildren();
+    const p = palette();
+    const cx = 120;
+    const cy = 114;
+    const maxR = 84;
+    const end = samples.at(-1)?.timestamp || 0;
+    const pts = samples.filter((t) => t.ax !== null && t.ay !== null && t.timestamp >= end - 3);
+    const scale = niceCeiling(Math.max(100, ...pts.flatMap((t) => [Math.abs(t.ax), Math.abs(t.ay)])), 100);
+
+    for (const r of [28, 56, 84]) {
+      svg.append(svgEl('circle', { cx, cy, r, fill: 'none', stroke: p.border, 'stroke-width': 0.9, 'stroke-dasharray': r === 84 ? null : '3 4', opacity: 0.75 }));
+    }
+    svg.append(svgEl('line', { x1: cx - maxR - 10, y1: cy, x2: cx + maxR + 10, y2: cy, stroke: p.muted, 'stroke-width': 0.9, opacity: 0.7 }));
+    svg.append(svgEl('line', { x1: cx, y1: cy - maxR - 10, x2: cx, y2: cy + maxR + 10, stroke: p.muted, 'stroke-width': 0.9, opacity: 0.7 }));
+
+    for (const [x, y, label, anchor] of [
+      [cx + maxR + 12, cy + 3, '+X', 'start'],
+      [cx - maxR - 12, cy + 3, '−X', 'end'],
+      [cx, cy - maxR - 14, '+Y', 'middle'],
+      [cx, cy + maxR + 18, '−Y', 'middle'],
+    ]) {
+      svg.append(svgEl('text', { x, y, fill: p.accent, 'font-size': 9, 'font-family': 'var(--font-mono)', 'text-anchor': anchor }, label));
+    }
+
+    svg.append(svgEl('text', {
+      x: cx, y: 234, fill: p.muted, 'font-size': 8.5, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+    }, `Scale ±${fmtInt(scale)} px/s²`));
+
+    if (pts.length) {
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const age = i / (pts.length - 1);
+        svg.append(svgEl('line', {
+          x1: (cx + clamp(a.ax / scale, -1, 1) * maxR).toFixed(1),
+          y1: (cy - clamp(a.ay / scale, -1, 1) * maxR).toFixed(1),
+          x2: (cx + clamp(b.ax / scale, -1, 1) * maxR).toFixed(1),
+          y2: (cy - clamp(b.ay / scale, -1, 1) * maxR).toFixed(1),
+          stroke: p.accent4, 'stroke-width': 1.5, opacity: (0.15 + age * 0.65).toFixed(2),
+        }));
+      }
+      const last = pts.at(-1);
+      const tx = cx + clamp(last.ax / scale, -1, 1) * maxR;
+      const ty = cy - clamp(last.ay / scale, -1, 1) * maxR;
+      svg.append(svgEl('line', { x1: cx, y1: cy, x2: tx.toFixed(1), y2: ty.toFixed(1), stroke: p.accent, 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+      svg.append(svgEl('circle', { cx: tx.toFixed(1), cy: ty.toFixed(1), r: 6.5, fill: 'none', stroke: p.accent2, 'stroke-width': 1.1 }));
+      svg.append(svgEl('circle', { cx: tx.toFixed(1), cy: ty.toFixed(1), r: 3.2, fill: p.accent }));
+      $('accel-values').textContent = `aₓ ${last.ax.toFixed(0)} · aᵧ ${last.ay.toFixed(0)} px/s²`;
+    } else {
+      $('accel-values').textContent = 'Awaiting consecutive samples';
+    }
+  }
+
+  /* ── 8. Right Power Stacks & Polling Reactor Ring ─────────── */
+  function buildPowerStacks() {
+    const svg = $('power-bars');
+    if (!svg) return null;
+    svg.replaceChildren();
+    const cols = [
+      { key: 'act', x: 18, label: 'ACT' },
+      { key: 'vel', x: 76, label: 'VEL' },
+      { key: 'hz', x: 134, label: 'HZ' },
+    ];
+    const rows = 12;
+    const cellW = 36;
+    const cellH = 6;
+    const gap = 2.5;
+    const refs = {};
+    for (const c of cols) {
+      svg.append(svgEl('rect', { x: c.x - 4, y: 6, width: cellW + 8, height: rows * (cellH + gap) + 4, fill: 'none', stroke: 'var(--border)', 'stroke-width': 0.9, rx: 2 }));
+      const cells = [];
+      for (let r = 0; r < rows; r++) {
+        const y = 8 + (rows - 1 - r) * (cellH + gap);
+        const rect = svgEl('rect', { x: c.x, y, width: cellW, height: cellH, rx: 1, fill: 'var(--border)', opacity: 0.25 });
+        cells.push(rect);
+        svg.append(rect);
+      }
+      const valText = svgEl('text', { x: c.x + cellW / 2, y: 122, fill: 'var(--text)', 'font-size': 8.5, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle' }, '0%');
+      svg.append(valText);
+      svg.append(svgEl('text', { x: c.x + cellW / 2, y: 131, fill: 'var(--muted)', 'font-size': 7.5, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle' }, c.label));
+      refs[c.key] = { cells, valText };
+    }
+    return refs;
+  }
+
+  function buildPollReactor() {
+    const svg = $('poll-reactor');
+    if (!svg) return null;
+    svg.replaceChildren();
+    const cx = 75;
+    const cy = 62;
+    svg.append(svgEl('circle', { cx, cy, r: 44, fill: 'color-mix(in oklab, var(--bg-void) 84%, transparent)', stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '4 3' }));
+    svg.append(svgEl('circle', { cx, cy, r: 36, fill: 'none', stroke: 'color-mix(in oklab, var(--border) 55%, var(--bg-void))', 'stroke-width': 8 }));
+    const ring = svgEl('path', { d: arcPath(cx, cy, 36, -90, 260), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 8 });
+    svg.append(ring);
+    svg.append(svgEl('text', { x: cx, y: cy - 11, fill: 'var(--muted)', 'font-size': 7.5, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle', 'letter-spacing': '0.1em' }, 'INTERVAL'));
+    const valText = svgEl('text', { x: cx, y: cy + 8, fill: 'var(--text)', 'font-size': 16, 'font-weight': 700, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle' }, '—');
+    svg.append(valText);
+    svg.append(svgEl('text', { x: cx, y: cy + 20, fill: 'var(--muted)', 'font-size': 7.5, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle' }, 'MS'));
+    const statusText = svgEl('text', { x: cx, y: 122, fill: 'var(--accent-ok)', 'font-size': 8.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle', 'letter-spacing': '0.12em' }, 'STANDBY');
+    svg.append(statusText);
+    return { cx, cy, ring, valText, statusText };
+  }
+
+  function renderRightPowerAndReactor(s, last, currentSpeed, sampleRate, dtMs) {
+    if (!powerCells) powerCells = buildPowerStacks();
+    if (!reactorRefs) reactorRefs = buildPollReactor();
+    const p = palette();
+
+    const actRatio = s.seconds > 0 ? clamp(s.moving_seconds / s.seconds, 0, 1) : 0;
+    const peakRef = Math.max(1, s.max_speed || 0);
+    const velRatio = peakRef > 1 ? clamp(currentSpeed / peakRef, 0, 1) : 0;
+    const hzRatio = clamp(sampleRate / 25, 0, 1);
+
+    const paintStack = (key, ratio, colorFn, label) => {
+      const ref = powerCells[key];
+      const lit = Math.round(ratio * ref.cells.length);
+      ref.cells.forEach((cell, i) => {
+        const on = i < lit;
+        cell.setAttribute('fill', on ? colorFn(i / ref.cells.length) : p.border);
+        cell.setAttribute('opacity', on ? '0.95' : '0.22');
+      });
+      ref.valText.textContent = label;
+    };
+
+    paintStack('act', actRatio, (r) => (r > 0.65 ? p.ok : p.accent), `${(actRatio * 100).toFixed(0)}%`);
+    paintStack('vel', velRatio, (r) => (r > 0.78 ? p.accent2 : r > 0.45 ? p.accent3 : p.accent), `${(velRatio * 100).toFixed(0)}%`);
+    paintStack('hz', hzRatio, (r) => (r > 0.65 ? p.ok : r > 0.3 ? p.accent3 : p.accent2), sampleRate > 0 ? `${sampleRate.toFixed(1)}` : '0.0');
+
+    // Polling reactor ring
+    const rr = reactorRefs;
+    const fillRatio = last ? clamp(dtMs / 100, 0.05, 1) : 0;
+    let ringColor = p.muted;
+    let label = 'STANDBY';
+    if (last) {
+      if (dtMs <= 65) { ringColor = p.ok; label = 'NOMINAL'; }
+      else if (dtMs <= 120) { ringColor = p.accent3; label = 'ELEVATED'; }
+      else { ringColor = p.danger; label = 'JITTER'; }
+    }
+    rr.ring.setAttribute('d', arcPath(rr.cx, rr.cy, 36, -90, -90 + Math.max(2, fillRatio * 358)));
+    rr.ring.setAttribute('stroke', ringColor);
+    rr.valText.textContent = last ? dtMs.toFixed(1) : '—';
+    rr.statusText.textContent = label;
+    rr.statusText.setAttribute('fill', ringColor);
+  }
+
+  /* ── 9. Structured Equation Engine ────────────────────────── */
+  function renderEquations(s, last) {
+    const box = $('equations');
+    box.replaceChildren();
+    if (!last) {
+      const empty = document.createElement('span');
+      empty.className = 'eq-expr';
+      empty.textContent = 'Awaiting cursor samples…';
+      box.append(empty);
+      return;
+    }
+    const rows = [
+      ['Δx / Δy (screen)', `${last.dx} px , ${last.dy} px`, ''],
+      ['Δt (interval)', `${(last.interval * 1000).toFixed(2)} ms`, 'amb'],
+      ['Δs = √(Δx² + Δy²)', `${last.distance.toFixed(3)} px`, ''],
+      ['v = Δs / Δt', `${last.speed.toFixed(2)} px/s`, 'em'],
+      ['a = (aₓ, aᵧ)', `${last.ax !== null ? last.ax.toFixed(1) : '—'} , ${last.ay !== null ? last.ay.toFixed(1) : '—'} px/s²`, 'mag'],
+      ['ΣΔs / PPI × 0.0254', `${((s.pixels / s.dpi) * 0.0254).toFixed(5)} m`, 'em'],
+    ];
+    for (const [expr, val, cls] of rows) {
+      const row = document.createElement('div');
+      row.className = 'eq-row';
+      const left = document.createElement('span');
+      left.className = 'eq-expr';
+      left.textContent = expr;
+      const right = document.createElement('span');
+      right.className = cls ? `eq-val ${cls}` : 'eq-val';
+      right.textContent = val;
+      row.append(left, right);
+      box.append(row);
+    }
+  }
+
+  /* ── 10. System Diagnostics Matrix ────────────────────────── */
+  function buildDiagnostics() {
+    const container = $('diag-matrix');
+    if (!container) return null;
+    container.replaceChildren();
+    const specs = [
+      ['tracker', 'Tracker'],
+      ['cursor', 'Cursor API'],
+      ['poll', 'Polling'],
+      ['session', 'Session'],
+      ['cal', 'Calibration'],
+      ['link', 'Link Sync'],
+    ];
+    const refs = {};
+    for (const [key, name] of specs) {
+      const cell = document.createElement('div');
+      cell.className = 'diag-cell';
+      cell.dataset.tone = 'muted';
+      const led = document.createElement('span');
+      led.className = 'diag-led';
+      led.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('div');
+      text.className = 'diag-text';
+      const nEl = document.createElement('span');
+      nEl.className = 'diag-name';
+      nEl.textContent = name;
+      const sEl = document.createElement('span');
+      sEl.className = 'diag-state';
+      sEl.textContent = 'INIT';
+      text.append(nEl, sEl);
+      cell.append(led, text);
+      container.append(cell);
+      refs[key] = { cell, sEl };
+    }
+    return refs;
+  }
+
+  function renderDiagnostics(s, sampleRate, isConnected) {
+    if (!diagCells) diagCells = buildDiagnostics();
+    const set = (key, tone, text) => {
+      diagCells[key].cell.dataset.tone = tone;
+      diagCells[key].sEl.textContent = text;
+    };
+    set('tracker', s.running ? 'ok' : 'warn', s.running ? 'ONLINE' : 'PAUSED');
+    set('cursor', s.error ? 'danger' : isConnected ? 'ok' : 'danger', s.error ? 'LOCKED' : isConnected ? 'ACTIVE' : 'LOST');
+    set('poll', sampleRate > 0 ? (sampleRate >= 15 ? 'ok' : 'warn') : 'active', sampleRate > 0 ? `${sampleRate.toFixed(0)} HZ` : 'IDLE');
+    set('session', s.session_id ? 'active' : 'muted', s.session_id ? `#${s.session_id}` : 'NONE');
+    set('cal', 'active', `${Math.round(s.dpi)} PPI`);
+    let linkTone = 'danger';
+    let linkCell = 'OFFLINE';
+    let linkHeader = 'OFFLINE';
+    if (isConnected) {
+      if (activeMode === 'browser') {
+        linkTone = s.running ? 'ok' : 'warn';
+        linkCell = s.running ? 'WEB LIVE' : 'WEB IDLE';
+        linkHeader = s.running ? 'WEB · LIVE' : 'WEB · PAUSED';
+      } else if (activeMode === 'relay') {
+        linkTone = hasStreamData ? 'ok' : 'active';
+        linkCell = hasStreamData ? 'SSE LIVE' : 'WAITING';
+        linkHeader = hasStreamData ? 'STREAM · LIVE' : 'STREAM · WAIT';
+      } else {
+        linkTone = hasStreamData ? 'ok' : 'active';
+        linkCell = hasStreamData ? 'RX LIVE' : 'WAITING';
+        linkHeader = hasStreamData ? 'CUSTOM · LIVE' : 'STREAM · WAIT';
+      }
+    }
+    set('link', linkTone, linkCell);
+    const syncEl = $('link-sync');
+    if (syncEl) syncEl.textContent = linkHeader;
+  }
+
+  /* ── 11. Segmented Spectral Histogram + Stream LED Bars ───── */
+  const HIST_LABELS = ['0', '<2', '2–5', '5–10', '10–25', '25–50', '50–100', '100+'];
+
+  function renderSpectralHistogram(histogram) {
+    const svg = $('histogram');
+    if (!svg) return;
+    svg.replaceChildren();
+    const p = palette();
+    const W = 620;
+    const H = 200;
+    const padL = 44;
+    const padR = 16;
+    const padT = 22;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const bottomY = padT + plotH;
+
+    const vals = Array.isArray(histogram) && histogram.length === 8 ? histogram : Array(8).fill(0);
+    const total = vals.reduce((a, b) => a + b, 0);
+    const maxVal = Math.max(1, ...vals);
+    $('hist-summary').textContent = `SPEC-05 // ${fmtInt(total)} TOTAL TICKS`;
+
+    const bandColors = [p.accent4, p.accent4, p.accent, p.accent, p.ok, p.ok, p.accent3, p.accent2];
+
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (i / 4) * plotH;
+      svg.append(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: p.border, 'stroke-width': 0.8, 'stroke-dasharray': i === 4 ? null : '3 4', opacity: 0.7 }));
+      svg.append(svgEl('text', { x: padL - 6, y: y + 3, fill: p.muted, 'font-size': 8.8, 'font-family': 'var(--font-mono)', 'text-anchor': 'end' }, fmtInt(maxVal * (1 - i / 4))));
+    }
+
+    const slotW = plotW / 8;
+    const barW = slotW - 14;
+    const segCount = 16;
+    const segGap = 2.4;
+    const segH = (plotH - (segCount - 1) * segGap) / segCount;
+
+    for (let i = 0; i < 8; i++) {
+      const x = padL + i * slotW + 7;
+      const ratio = vals[i] / maxVal;
+      const lit = vals[i] > 0 ? Math.max(1, Math.round(ratio * segCount)) : 0;
+      const color = bandColors[i];
+
+      for (let sIdx = 0; sIdx < segCount; sIdx++) {
+        const y = bottomY - (sIdx + 1) * segH - sIdx * segGap;
+        const on = sIdx < lit;
+        svg.append(svgEl('rect', {
+          x: x.toFixed(1), y: y.toFixed(1), width: barW.toFixed(1), height: segH.toFixed(1),
+          fill: on ? color : p.border, opacity: on ? (0.58 + (sIdx / segCount) * 0.42).toFixed(2) : '0.16', rx: 1,
+        }));
+      }
+
+      const pct = total > 0 ? ` (${((vals[i] / total) * 100).toFixed(0)}%)` : '';
+      const labelY = Math.max(12, bottomY - lit * (segH + segGap) - 4);
+      svg.append(svgEl('text', {
+        x: (x + barW / 2).toFixed(1), y: labelY.toFixed(1), fill: vals[i] > 0 ? p.text : p.muted,
+        'font-size': 9, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+      }, fmtInt(vals[i])));
+
+      svg.append(svgEl('text', {
+        x: (x + barW / 2).toFixed(1), y: H - 17, fill: p.muted,
+        'font-size': 9.2, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+      }, `${HIST_LABELS[i]} px`));
+      if (total > 0) {
+        svg.append(svgEl('text', {
+          x: (x + barW / 2).toFixed(1), y: H - 5, fill: color,
+          'font-size': 7.8, 'font-family': 'var(--font-mono)', 'text-anchor': 'middle',
+        }, pct.trim()));
+      }
+    }
+  }
+
+  function buildStreamBars() {
+    const container = $('stream-bars');
+    if (!container) return null;
+    container.replaceChildren();
+    const specs = [
+      ['active', 'Active Movement Share', 'var(--accent)'],
+      ['peak', 'Current vs Peak Speed', 'var(--accent-2)'],
+      ['axis', 'Horizontal Axis Share', 'var(--accent-3)'],
+      ['life', 'Session vs Lifetime Share', 'var(--accent-ok)'],
+    ];
+    const refs = {};
+    for (const [key, title, colorVar] of specs) {
+      const wrap = document.createElement('div');
+      wrap.className = 'led-meter';
+      const head = document.createElement('div');
+      head.className = 'meter-labels';
+      const nameEl = document.createElement('span');
+      nameEl.textContent = title;
+      const valEl = document.createElement('b');
+      valEl.textContent = '0%';
+      head.append(nameEl, valEl);
+      const strip = document.createElement('div');
+      strip.className = 'led-strip';
+      const cells = [];
+      for (let i = 0; i < 24; i++) {
+        const cell = document.createElement('span');
+        cell.className = 'led-cell';
+        strip.append(cell);
+        cells.push(cell);
+      }
+      wrap.append(head, strip);
+      container.append(wrap);
+      refs[key] = { cells, valEl, colorVar };
+    }
+    return refs;
+  }
+
+  function renderStreamBars(s, currentSpeed) {
+    if (!streamCells) streamCells = buildStreamBars();
+    const p = palette();
+    const activeRatio = s.seconds > 0 ? clamp(s.moving_seconds / s.seconds, 0, 1) : 0;
+    const peakRatio = (s.max_speed || 0) > 0 ? clamp(currentSpeed / s.max_speed, 0, 1) : 0;
+    const d = Array.isArray(s.directions) && s.directions.length === 8 ? s.directions : Array(8).fill(0);
+    const totalDir = d.reduce((a, b) => a + b, 0);
+    const horizCount = d[0] + d[4] + (d[1] + d[3] + d[5] + d[7]) * 0.5;
+    const horizRatio = totalDir > 0 ? clamp(horizCount / totalDir, 0, 1) : 0;
+    const lifeRatio = (s.lifetime_pixels || 0) > 0 ? clamp(s.pixels / s.lifetime_pixels, 0, 1) : 0;
+
+    const paint = (key, ratio, color, text) => {
+      const ref = streamCells[key];
+      const lit = Math.round(ratio * ref.cells.length);
+      ref.cells.forEach((cell, i) => {
+        const on = i < lit;
+        cell.classList.toggle('on', on);
+        cell.style.backgroundColor = on ? color : '';
+        cell.style.color = on ? color : '';
+      });
+      ref.valEl.textContent = text;
+    };
+
+    paint('active', activeRatio, p.accent, `${(activeRatio * 100).toFixed(1)}%`);
+    paint('peak', peakRatio, p.accent2, `${(peakRatio * 100).toFixed(1)}%`);
+    paint('axis', horizRatio, p.accent3, totalDir > 0 ? `${(horizRatio * 100).toFixed(0)}% X / ${(100 - horizRatio * 100).toFixed(0)}% Y` : '—');
+    paint('life', lifeRatio, p.ok, `${(lifeRatio * 100).toFixed(1)}%`);
+  }
+
+  /* ── Main Telemetry Render Loop ───────────────────────────── */
+  function renderTelemetry(s, forceRedraw) {
+    lastSnapshot = s;
+    const samples = Array.isArray(s.telemetry) ? s.telemetry : [];
+    const last = samples.at(-1);
+    const currentSpeed = last ? last.speed : 0;
+    const sampleRate = last && last.interval > 0 ? 1 / last.interval : 0;
+    const dtMs = last ? last.interval * 1000 : 0;
+    const p = palette();
+
+    $('sample-total').textContent = fmtInt(s.samples);
+    $('peak-speed').textContent = fmtInt(s.max_speed || 0);
+    $('max-step').textContent = (s.max_step || 0).toFixed(2);
+    $('sample-rate').textContent = sampleRate.toFixed(1);
+    $('speed-meta').textContent = `${fmtInt(currentSpeed)} px/s`;
+    $('step-meta').textContent = `${last ? last.distance.toFixed(1) : '0.0'} px`;
+    $('timing-meta').textContent = last ? `${dtMs.toFixed(1)} ms · nom. 50.0` : 'nominal 50.0 ms';
+
+    const gaugeMax = updateTriGauges(s, last, currentSpeed, sampleRate);
+    renderTrailHologram(samples, s, gaugeMax);
+    renderWaveform('speed-chart', samples, (t) => t.speed, { color: p.accent, minCeil: 100 });
+    renderWaveform('step-chart', samples, (t) => t.distance, { color: p.accent3, minCeil: 20 });
+    renderWaveform('timing-chart', samples, (t) => t.interval * 1000, { color: p.accent4, minCeil: 100, referenceLine: 50 });
+    renderDynamicsChart(samples);
+    renderActivityCluster(s, last, currentSpeed, gaugeMax, dtMs);
+    renderCompassRose(s.directions, last);
+    renderAccelerationCrosshair(samples);
+    renderRightPowerAndReactor(s, last, currentSpeed, sampleRate, dtMs);
+    renderEquations(s, last);
+    renderDiagnostics(s, sampleRate, connected);
+    renderSpectralHistogram(s.histogram);
+    renderStreamBars(s, currentSpeed);
+
+    const consoleBox = $('telemetry-log');
+    if (forceRedraw || $('follow-log').checked) {
+      consoleBox.textContent = samples.length
+        ? samples
+            .map((t) => `#${String(t.sequence).padStart(6, '0')} t=${t.timestamp.toFixed(2)}s xy=(${t.x},${t.y}) Δ=(${t.dx},${t.dy}) ds=${t.distance.toFixed(1)} dt=${(t.interval * 1000).toFixed(0)}ms v=${t.speed.toFixed(0)} a=(${t.ax !== null ? t.ax.toFixed(0) : '—'},${t.ay !== null ? t.ay.toFixed(0) : '—'})`)
+            .join('\n')
+        : 'Waiting for tracking data.';
+      if ($('follow-log').checked) consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+  }
+
+  /* ── Web Mode State, Browser Tracker & Incoming Stream Relay ── */
+  const STATE_STORAGE_KEY = 'mousetrail-web-state-v1';
+  const RELAY_STORAGE_KEY = 'mousetrail-web-relay-v1';
+  const CHANNEL_RE = /^[a-f0-9]{20}$/;
+
+  function setStatus(state, text) {
+    const badge = $('status');
+    badge.dataset.state = state;
+    $('status-text').textContent = text;
+  }
+
+  let noticeHoldUntil = 0;
+  function setNotice(message, isAlert, holdMs = 0) {
+    const el = $('notice');
+    el.textContent = message || '';
+    if (isAlert) el.dataset.level = 'alert';
+    else delete el.dataset.level;
+    noticeHoldUntil = holdMs > 0 ? Date.now() + holdMs : 0;
+  }
+
+  function renderHistory(history) {
+    const rows = Array.isArray(history) ? history : [];
+    const sig = rows.map((r) => `${r.id}:${Math.round(r.pixels)}:${Math.floor(r.seconds)}:${r.dpi}`).join('|');
+    if (sig === lastHistorySig) return;
+    lastHistorySig = sig;
+    const tbody = $('history');
+    tbody.replaceChildren();
+    if (!rows.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 4;
+      td.textContent = 'Move your cursor or connect a stream to record your first session.';
+      tr.append(td);
+      tbody.append(tr);
+      return;
+    }
+    for (const session of rows) {
+      const tr = document.createElement('tr');
+      const vals = [
+        new Date(session.started).toLocaleString(),
+        `${fmtInt(session.pixels)} px`,
+        fmtDuration(session.seconds),
+        `${((session.pixels / Math.max(20, session.dpi || 96)) * 0.0254).toFixed(2)} m`,
+      ];
+      for (const value of vals) {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+  }
+
+  function render(s, options = {}) {
+    const isExternal = activeMode !== 'browser';
+    if (!options.keepConnected) connected = true;
+    renderTelemetry(s, false);
+    if (isExternal) {
+      if (!connected) setStatus('error', 'Disconnected');
+      else if (!hasStreamData) setStatus('paused', 'Awaiting Stream');
+      else setStatus(s.error ? 'error' : s.running ? 'tracking' : 'paused', s.error ? 'Cursor Locked' : s.running ? 'Stream Live' : 'Stream Paused');
+    } else {
+      setStatus(s.error ? 'error' : s.running ? 'tracking' : 'paused', s.error ? 'Cursor Locked' : s.running ? 'Tracking' : 'Paused');
+    }
+
+    $('pixels').textContent = fmtInt(s.pixels);
+    const dpiVal = clamp(Number(s.dpi) || 96, 20, 2000);
+    $('physical').textContent = `Estimated screen distance · ${((s.pixels / dpiVal) * 0.0254).toFixed(2)} m`;
+    $('duration').textContent = fmtDuration(s.seconds);
+    $('speed').textContent = fmtInt(s.seconds ? s.pixels / s.seconds : 0);
+    $('lifetime').textContent = fmtInt(s.lifetime_pixels);
+    $('sample-total').textContent = fmtInt(s.samples);
+
+    if (isExternal) {
+      $('start').disabled = true;
+      $('start').textContent = 'External stream';
+      $('pause').disabled = true;
+      $('new').disabled = true;
+      $('dpi').disabled = true;
+      const calSubmit = $('calibration').querySelector('button[type="submit"]');
+      if (calSubmit) calSubmit.disabled = true;
+      $('profile-name').textContent = s.profile || (activeMode === 'relay' ? 'STREAM' : 'CUSTOM');
+      $('dpi').value = dpiVal;
+    } else {
+      $('start').disabled = Boolean(s.running);
+      $('start').textContent = s.session_id ? 'Resume tracking' : 'Start tracking';
+      $('pause').disabled = !s.running;
+      $('new').disabled = false;
+      $('dpi').disabled = false;
+      const calSubmit = $('calibration').querySelector('button[type="submit"]');
+      if (calSubmit) calSubmit.disabled = false;
+      $('profile-name').textContent = 'WEB-HUD';
+      if (!initialized) {
+        $('dpi').value = dpiVal;
+        initialized = true;
+      }
+    }
+
+    if (s.error) setNotice(s.error, true, 0);
+    else if (Date.now() > noticeHoldUntil && !options.preserveNotice) setNotice('', false, 0);
+
+    renderHistory(s.history);
+  }
+
+  /* ── Local Browser Pointer Tracker (matches Program.cs math) ── */
+  function createBrowserTracker() {
+    let saved = { dpi: 96, sessions: [] };
+    try {
+      const raw = safeGet(STATE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          saved = {
+            dpi: clamp(Number(parsed.dpi) || 96, 20, 2000),
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions.slice(0, 100) : [],
+          };
+        }
+      }
+    } catch {}
+
+    let current = null;
+    let running = true; // Auto-armed on load in browser mode
+    let pointer = null;
+    let previous = null;
+    let previousVelocity = null;
+    let lastTs = performance.now();
+    let lastCheckpoint = performance.now();
+    let telemetry = [];
+    let sequence = 0;
+
+    function persist() {
+      const toSave = {
+        dpi: saved.dpi,
+        sessions: saved.sessions.slice(0, 100).map((s) => ({
+          id: s.id,
+          started: s.started,
+          pixels: s.pixels,
+          seconds: s.seconds,
+          samples: s.samples,
+          dpi: s.dpi,
+          movingSeconds: s.movingSeconds || 0,
+          maxSpeed: s.maxSpeed || 0,
+          maxStep: s.maxStep || 0,
+          histogram: Array.isArray(s.histogram) ? s.histogram : Array(8).fill(0),
+          directions: Array.isArray(s.directions) ? s.directions : Array(8).fill(0),
+        })),
+      };
+      safeSet(STATE_STORAGE_KEY, JSON.stringify(toSave));
+    }
+
+    function ensureSession() {
+      if (!current) {
+        const maxId = saved.sessions.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+        current = {
+          id: maxId + 1,
+          started: new Date().toISOString(),
+          pixels: 0,
+          seconds: 0,
+          samples: 0,
+          dpi: saved.dpi,
+          movingSeconds: 0,
+          maxSpeed: 0,
+          maxStep: 0,
+          histogram: Array(8).fill(0),
+          directions: Array(8).fill(0),
+        };
+        saved.sessions.unshift(current);
+        if (saved.sessions.length > 100) saved.sessions.length = 100;
+      }
+    }
+
+    function command(cmd, dpiArg) {
+      if (cmd === 'start') {
+        ensureSession();
+        if (!running) {
+          previous = null;
+          previousVelocity = null;
+          lastTs = performance.now();
+        }
+        running = true;
+      } else if (cmd === 'pause') {
+        running = false;
+        previous = null;
+        previousVelocity = null;
+      } else if (cmd === 'new') {
+        running = false;
+        previous = null;
+        previousVelocity = null;
+        current = null;
+        telemetry = [];
+      } else if (cmd === 'dpi') {
+        const num = Number(dpiArg);
+        if (!Number.isFinite(num) || num < 20 || num > 2000) {
+          throw Error('Enter screen PPI between 20 and 2000.');
+        }
+        saved.dpi = num;
+        if (current) current.dpi = num;
+      }
+      persist();
+      return snapshot();
+    }
+
+    function onPointer(ev) {
+      const x = Math.round(ev.clientX);
+      const y = Math.round(ev.clientY);
+      pointer = { x, y };
+      if (activeMode === 'browser' && running && !current) {
+        ensureSession();
+        previous = { x, y };
+        previousVelocity = null;
+        lastTs = performance.now();
+      }
+    }
+
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('mousemove', onPointer, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        previous = null;
+        previousVelocity = null;
+      }
+    });
+
+    function tick() {
+      const now = performance.now();
+      const elapsed = (now - lastTs) / 1000;
+      lastTs = now;
+      if (activeMode !== 'browser' || !running || !current || document.hidden || !pointer) {
+        if (!running || document.hidden) {
+          previous = null;
+          previousVelocity = null;
+        }
+        return;
+      }
+      if (previous && elapsed > 0 && elapsed < 1) {
+        const dx = pointer.x - previous.x;
+        const dy = pointer.y - previous.y;
+        const distance = Math.hypot(dx, dy);
+        current.pixels += distance;
+        current.seconds += elapsed;
+        const speed = distance / elapsed;
+        const vx = dx / elapsed;
+        const vy = -dy / elapsed;
+        let ax = null;
+        let ay = null;
+        if (previousVelocity) {
+          const mid = (elapsed + previousVelocity.interval) / 2;
+          if (mid > 0) {
+            ax = (vx - previousVelocity.x) / mid;
+            ay = (vy - previousVelocity.y) / mid;
+          }
+        }
+        previousVelocity = { x: vx, y: vy, interval: elapsed };
+        current.maxSpeed = Math.max(current.maxSpeed, speed);
+        current.maxStep = Math.max(current.maxStep, distance);
+        const bucket = distance === 0 ? 0 : distance < 2 ? 1 : distance < 5 ? 2 : distance < 10 ? 3 : distance < 25 ? 4 : distance < 50 ? 5 : distance < 100 ? 6 : 7;
+        current.histogram[bucket]++;
+        if (distance > 0) {
+          current.samples++;
+          current.movingSeconds += elapsed;
+          const dir = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
+          current.directions[dir]++;
+        }
+        telemetry.push({ sequence: ++sequence, timestamp: current.seconds, x: pointer.x, y: pointer.y, dx, dy, distance, interval: elapsed, speed, ax, ay });
+        if (telemetry.length > 240) telemetry.shift();
+      } else {
+        previousVelocity = null;
+      }
+      previous = { x: pointer.x, y: pointer.y };
+      if (now - lastCheckpoint >= 5000) {
+        persist();
+        lastCheckpoint = now;
+      }
+    }
+
+    function snapshot() {
+      const lifetime = saved.sessions.reduce((acc, s) => acc + (Number(s.pixels) || 0), 0);
+      return {
+        running,
+        pixels: current ? current.pixels : 0,
+        seconds: current ? current.seconds : 0,
+        samples: current ? current.samples : 0,
+        dpi: saved.dpi,
+        session_id: current ? current.id : null,
+        error: null,
+        history: saved.sessions.slice(0, 100).map((s) => ({
+          id: s.id,
+          started: s.started,
+          pixels: s.pixels,
+          seconds: s.seconds,
+          samples: s.samples,
+          dpi: s.dpi,
+        })),
+        lifetime_pixels: lifetime,
+        telemetry: telemetry.slice(),
+        histogram: current ? current.histogram.slice() : Array(8).fill(0),
+        directions: current ? current.directions.slice() : Array(8).fill(0),
+        moving_seconds: current ? current.movingSeconds : 0,
+        max_speed: current ? current.maxSpeed : 0,
+        max_step: current ? current.maxStep : 0,
+        profile: 'WEB-HUD',
+      };
+    }
+
+    return { command, tick, snapshot };
+  }
+
+  function exportCsv(historyRows) {
+    const rows = Array.isArray(historyRows) ? historyRows : [];
+    const lines = ['id,started,pixels,seconds,samples,dpi'];
+    for (const s of rows) {
+      lines.push(`${s.id},${s.started},${s.pixels},${s.seconds},${s.samples},${s.dpi}`);
+    }
+    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mousetrail-sessions.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ── Incoming Stream Receiver (SSE / WS / HTTP / postMessage) ── */
+  const browserTracker = createBrowserTracker();
+  let eventSource = null;
+  let webSocket = null;
+  let customPollTimer = null;
+  let relayFallbackTimer = null;
+  let activeChannel = '';
+  let lastStreamUpdatedAt = 0;
+
+  function stopStreamConnections() {
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
+    if (webSocket) {
+      webSocket.close();
+      webSocket = null;
+    }
+    if (customPollTimer) {
+      clearInterval(customPollTimer);
+      customPollTimer = null;
+    }
+    if (relayFallbackTimer) {
+      clearInterval(relayFallbackTimer);
+      relayFallbackTimer = null;
+    }
+  }
+
+  function emptyStreamSnapshot(label) {
+    return {
+      running: false,
+      pixels: 0,
+      seconds: 0,
+      samples: 0,
+      dpi: 96,
+      session_id: null,
+      error: null,
+      history: [],
+      lifetime_pixels: 0,
+      telemetry: [],
+      histogram: Array(8).fill(0),
+      directions: Array(8).fill(0),
+      moving_seconds: 0,
+      max_speed: 0,
+      max_step: 0,
+      profile: label || 'STREAM',
+    };
+  }
+
+  function updateSourceUi() {
+    const isBrowser = activeMode === 'browser';
+    $('mode-browser-btn').setAttribute('aria-pressed', String(isBrowser));
+    $('mode-relay-btn').setAttribute('aria-pressed', String(activeMode === 'relay'));
+    if (isBrowser) {
+      $('protocol-sub').textContent = 'Unit Protocol: MT-WEB // 20 Hz Live';
+      $('footer-mode').textContent = 'Live browser pointer telemetry · 50 ms sampling · Supports incoming desktop data streams via HTTPS relay';
+    } else if (activeMode === 'relay') {
+      $('protocol-sub').textContent = `Unit Protocol: MT-RELAY // CH ${activeChannel ? activeChannel.slice(0, 8) : 'NONE'}`;
+      $('footer-mode').textContent = 'Receiving live incoming telemetry stream via HTTPS relay (read-only view)';
+    } else {
+      $('protocol-sub').textContent = 'Unit Protocol: MT-CUSTOM // External Feed';
+      $('footer-mode').textContent = 'Receiving incoming telemetry stream from custom endpoint (read-only view)';
+    }
+  }
+
+  function applyIncomingSnapshot(data) {
+    if (!data || typeof data !== 'object') return;
+    const snap = data.snapshot && typeof data.snapshot === 'object' ? data.snapshot : data;
+    hasStreamData = true;
+    connected = true;
+    lastStreamUpdatedAt = Date.now();
+    render(snap);
+  }
+
+  function switchToBrowser() {
+    stopStreamConnections();
+    activeMode = 'browser';
+    hasStreamData = false;
+    connected = true;
+    initialized = false;
+    lastHistorySig = '';
+    updateSourceUi();
+    setNotice('', false, 0);
+    render(browserTracker.snapshot());
+  }
+
+  function startRelayPollingFallback(channelId) {
+    if (relayFallbackTimer) return;
+    relayFallbackTimer = setInterval(async () => {
+      if (activeMode !== 'relay' || activeChannel !== channelId) return;
+      try {
+        const res = await fetch(apiUrl(`/api/stream/latest?channel=${encodeURIComponent(channelId)}`));
+        if (!res.ok) return;
+        const body = await res.json();
+        connected = true;
+        if (body.snapshot) applyIncomingSnapshot(body.snapshot);
+      } catch {}
+    }, 1000);
+  }
+
+  function connectRelayStream(channelId) {
+    const clean = String(channelId || '').trim().toLowerCase();
+    if (!CHANNEL_RE.test(clean)) {
+      setDialogStatus('Enter a valid 20-character lowercase hex Channel ID.', true);
+      return false;
+    }
+    stopStreamConnections();
+    activeMode = 'relay';
+    activeChannel = clean;
+    hasStreamData = false;
+    connected = true;
+    lastHistorySig = '';
+    $('stream-channel-input').value = clean;
+    updateSourceUi();
+    render(emptyStreamSnapshot('STREAM'), { preserveNotice: true });
+    setNotice(`Connected to relay channel ${clean.slice(0, 8)}… — awaiting incoming samples.`, false, 0);
+    setDialogStatus(`Subscribed to live channel ${clean}.`, false);
+
+    if (typeof EventSource !== 'undefined') {
+      const es = new EventSource(apiUrl(`/api/stream?channel=${encodeURIComponent(clean)}`));
+      eventSource = es;
+      es.addEventListener('connected', () => {
+        if (activeMode !== 'relay' || eventSource !== es) return;
+        connected = true;
+        if (!hasStreamData) render(emptyStreamSnapshot('STREAM'), { preserveNotice: true });
+      });
+      es.addEventListener('snapshot', (ev) => {
+        if (activeMode !== 'relay' || eventSource !== es) return;
+        try {
+          applyIncomingSnapshot(JSON.parse(ev.data));
+        } catch {}
+      });
+      es.onerror = () => {
+        if (activeMode !== 'relay' || eventSource !== es) return;
+        startRelayPollingFallback(clean);
+      };
+    } else {
+      startRelayPollingFallback(clean);
+    }
+
+    // Also pull latest immediately in case a snapshot arrived right before SSE opened
+    fetch(apiUrl(`/api/stream/latest?channel=${encodeURIComponent(clean)}`))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        if (body && body.snapshot && activeMode === 'relay' && activeChannel === clean) {
+          applyIncomingSnapshot(body.snapshot);
+        }
+      })
+      .catch(() => {});
+
+    return true;
+  }
+
+  function connectCustomStream(urlStr, transport, tokenVal) {
+    const cleanUrl = String(urlStr || '').trim();
+    if (!cleanUrl) {
+      setDialogStatus('Enter a valid SSE, WebSocket, or HTTP JSON endpoint URL.', true);
+      return;
+    }
+    let parsed;
+    try {
+      parsed = new URL(cleanUrl);
+    } catch {
+      setDialogStatus('Invalid endpoint URL format.', true);
+      return;
+    }
+
+    stopStreamConnections();
+    activeMode = 'custom';
+    activeChannel = '';
+    hasStreamData = false;
+    connected = true;
+    lastHistorySig = '';
+    updateSourceUi();
+    render(emptyStreamSnapshot('CUSTOM'), { preserveNotice: true });
+
+    let mode = transport || 'auto';
+    if (mode === 'auto') {
+      if (parsed.protocol === 'ws:' || parsed.protocol === 'wss:') mode = 'ws';
+      else if (/stream|events|sse/i.test(parsed.pathname)) mode = 'sse';
+      else mode = 'http';
+    }
+
+    const blockedLocal = window.isSecureContext && /^(127\.0\.0\.1|localhost|\[::1\])$/i.test(parsed.hostname) && parsed.protocol === 'http:';
+    if (blockedLocal) {
+      setNotice('Note: browsers block http://127.0.0.1 inside HTTPS Google Sites iframes. Use the HTTPS Relay if direct loopback access fails.', true, 0);
+    } else {
+      setNotice(`Connecting to custom ${mode.toUpperCase()} endpoint…`, false, 0);
+    }
+    setDialogStatus(`Connecting via ${mode.toUpperCase()} to ${parsed.host}…`, false);
+
+    if (mode === 'ws') {
+      try {
+        const ws = new WebSocket(cleanUrl);
+        webSocket = ws;
+        ws.onopen = () => {
+          connected = true;
+          setDialogStatus('WebSocket connected.', false);
+        };
+        ws.onmessage = (ev) => {
+          try { applyIncomingSnapshot(JSON.parse(ev.data)); } catch {}
+        };
+        ws.onerror = () => {
+          connected = false;
+          setNotice('WebSocket stream error. Verify CORS/TLS or use the HTTPS Relay.', true, 0);
+          if (lastSnapshot) renderDiagnostics(lastSnapshot, 0, false);
+        };
+        ws.onclose = () => {
+          if (webSocket === ws && activeMode === 'custom') {
+            connected = false;
+            setStatus('error', 'Disconnected');
+            if (lastSnapshot) renderDiagnostics(lastSnapshot, 0, false);
+          }
+        };
+      } catch (e) {
+        setDialogStatus(e.message || 'Unable to open WebSocket.', true);
+      }
+      return;
+    }
+
+    if (mode === 'sse') {
+      const es = new EventSource(cleanUrl);
+      eventSource = es;
+      es.onmessage = (ev) => {
+        try { applyIncomingSnapshot(JSON.parse(ev.data)); } catch {}
+      };
+      es.addEventListener('snapshot', (ev) => {
+        try { applyIncomingSnapshot(JSON.parse(ev.data)); } catch {}
+      });
+      es.onerror = () => {
+        if (eventSource === es) {
+          connected = false;
+          setNotice('SSE endpoint unreachable (check CORS or HTTPS Relay).', true, 0);
+          if (lastSnapshot) renderDiagnostics(lastSnapshot, 0, false);
+        }
+      };
+      return;
+    }
+
+    // HTTP JSON polling
+    const headers = {};
+    if (tokenVal) headers['X-MouseTrail-Token'] = tokenVal;
+    const pollOnce = async () => {
+      try {
+        const res = await fetch(cleanUrl, { headers });
+        if (!res.ok) throw Error(`HTTP ${res.status}`);
+        applyIncomingSnapshot(await res.json());
+      } catch {
+        connected = false;
+        setStatus('error', 'Disconnected');
+        setNotice('Unable to fetch custom endpoint. In Google Sites iframes, localhost HTTP requests are blocked — use the HTTPS Relay instead.', true, 0);
+        if (lastSnapshot) renderDiagnostics(lastSnapshot, 0, false);
+      }
+    };
+    pollOnce();
+    customPollTimer = setInterval(pollOnce, 300);
+  }
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (msg && msg.type === 'mousetrail:snapshot' && msg.snapshot) {
+      if (activeMode === 'browser') {
+        stopStreamConnections();
+        activeMode = 'custom';
+        updateSourceUi();
+      }
+      applyIncomingSnapshot(msg.snapshot);
+    }
+  });
+
+  /* ── Stream Key Generation & Test Pulse ───────────────────── */
+  let currentRelayCreds = { streamKey: '', channelId: '' };
+
+  function setDialogStatus(msg, isAlert) {
+    const el = $('stream-dialog-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    if (isAlert) el.dataset.level = 'alert';
+    else delete el.dataset.level;
+  }
+
+  async function deriveChannelLocally(streamKey) {
+    if (window.crypto && window.crypto.subtle) {
+      const enc = new TextEncoder().encode(`mousetrail-channel-v1:${streamKey}`);
+      const digest = await window.crypto.subtle.digest('SHA-256', enc);
+      const bytes = new Uint8Array(digest);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 20);
+    }
+    const res = await fetch(apiUrl('/api/channel/derive'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ streamKey }),
+    });
+    if (!res.ok) throw Error('Could not derive channel ID.');
+    const body = await res.json();
+    return body.channelId;
+  }
+
+  function populateRelayOutputs(streamKey, channelId) {
+    currentRelayCreds = { streamKey, channelId };
+    safeSet(RELAY_STORAGE_KEY, JSON.stringify(currentRelayCreds));
+    const origin = displayOrigin() || 'https://YOUR-CLOUD-RUN-URL';
+    $('out-channel-id').value = channelId;
+    $('out-stream-key').value = streamKey;
+    $('out-embed-url').value = `${origin}/?source=stream&channel=${channelId}&embed=1`;
+    $('out-ps-cmd').value = `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\deploy\\Stream-MouseTrail.ps1 -RelayUrl "${origin}" -StreamKey "${streamKey}"`;
+    $('stream-channel-input').value = channelId;
+    $('relay-secrets').hidden = false;
+  }
+
+  async function generateStreamKey() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const streamKey = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    const channelId = await deriveChannelLocally(streamKey);
+    populateRelayOutputs(streamKey, channelId);
+    setDialogStatus(`Generated new Stream Key. Channel ID: ${channelId}`, false);
+    return { streamKey, channelId };
+  }
+
+  try {
+    const savedCreds = safeGet(RELAY_STORAGE_KEY);
+    if (savedCreds) {
+      const parsed = JSON.parse(savedCreds);
+      if (parsed && parsed.streamKey && CHANNEL_RE.test(parsed.channelId)) {
+        populateRelayOutputs(parsed.streamKey, parsed.channelId);
+      }
+    }
+  } catch {}
+
+  let pulsing = false;
+  async function sendTestPulse() {
+    if (pulsing) return;
+    pulsing = true;
+    const btn = $('test-pulse-btn');
+    btn.disabled = true;
+    try {
+      let { streamKey, channelId } = currentRelayCreds;
+      if (!streamKey || !CHANNEL_RE.test(channelId)) {
+        ({ streamKey, channelId } = await generateStreamKey());
+      }
+      connectRelayStream(channelId);
+      setDialogStatus('Sending 12 live test samples through the relay…', false);
+      const samples = [];
+      const histogram = Array(8).fill(0);
+      const directions = Array(8).fill(0);
+      let pixels = 0;
+      let maxSpeed = 0;
+      let maxStep = 0;
+      let prev = null;
+      let prevVel = null;
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 11) * Math.PI * 1.85;
+        const x = Math.round(960 + Math.cos(angle) * 280);
+        const y = Math.round(540 + Math.sin(angle * 1.3) * 160);
+        const dt = 0.08;
+        let dx = 0;
+        let dy = 0;
+        let dist = 0;
+        let speed = 0;
+        let ax = null;
+        let ay = null;
+        if (prev) {
+          dx = x - prev.x;
+          dy = y - prev.y;
+          dist = Math.hypot(dx, dy);
+          speed = dist / dt;
+          const vx = dx / dt;
+          const vy = -dy / dt;
+          if (prevVel) {
+            ax = (vx - prevVel.x) / dt;
+            ay = (vy - prevVel.y) / dt;
+          }
+          prevVel = { x: vx, y: vy };
+          pixels += dist;
+          maxSpeed = Math.max(maxSpeed, speed);
+          maxStep = Math.max(maxStep, dist);
+          const b = dist === 0 ? 0 : dist < 2 ? 1 : dist < 5 ? 2 : dist < 10 ? 3 : dist < 25 ? 4 : dist < 50 ? 5 : dist < 100 ? 6 : 7;
+          histogram[b]++;
+          if (dist > 0) {
+            const dir = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
+            directions[dir]++;
+          }
+        }
+        prev = { x, y };
+        const sec = (i + 1) * dt;
+        samples.push({ sequence: i + 1, timestamp: sec, x, y, dx, dy, distance: dist, interval: dt, speed, ax, ay });
+        const payload = {
+          running: true,
+          pixels,
+          seconds: sec,
+          samples: i,
+          dpi: 96,
+          session_id: 1,
+          error: null,
+          history: [{ id: 1, started: new Date().toISOString(), pixels, seconds: sec, samples: i, dpi: 96 }],
+          lifetime_pixels: pixels,
+          telemetry: samples,
+          histogram,
+          directions,
+          moving_seconds: sec,
+          max_speed: maxSpeed,
+          max_step: maxStep,
+          profile: 'TEST-PULSE',
+        };
+        const res = await fetch(apiUrl('/api/ingest'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Stream-Key': streamKey,
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw Error(`Relay ingest failed (HTTP ${res.status}).`);
+        await new Promise((r) => setTimeout(r, 90));
+      }
+      setDialogStatus(`Test pulse complete — 12 samples delivered to channel ${channelId}.`, false);
+    } catch (e) {
+      setDialogStatus(e.message || 'Test pulse failed.', true);
+    } finally {
+      pulsing = false;
+      btn.disabled = false;
+    }
+  }
+
+  /* ── Main UI Controls ─────────────────────────────────────── */
+  $('start').addEventListener('click', () => {
+    if (activeMode !== 'browser') return;
+    render(browserTracker.command('start'));
+  });
+  $('pause').addEventListener('click', () => {
+    if (activeMode !== 'browser') return;
+    render(browserTracker.command('pause'));
+  });
+  $('new').addEventListener('click', () => {
+    if (activeMode !== 'browser') return;
+    render(browserTracker.command('new'));
+  });
+  $('calibration').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (activeMode !== 'browser') return;
+    try {
+      render(browserTracker.command('dpi', $('dpi').value));
+      setNotice('Calibration saved in this browser.', false, 3000);
+    } catch (err) {
+      setNotice(err.message, true, 5000);
+    }
+  });
+  $('export').addEventListener('click', () => {
+    const rows = lastSnapshot && Array.isArray(lastSnapshot.history) ? lastSnapshot.history : browserTracker.snapshot().history;
+    exportCsv(rows);
+  });
+
+  $('mode-browser-btn').addEventListener('click', () => {
+    switchToBrowser();
+    setDialogStatus('Switched to live browser pointer tracking.', false);
+  });
+  $('mode-relay-btn').addEventListener('click', () => {
+    const candidate = $('stream-channel-input').value.trim() || currentRelayCreds.channelId;
+    if (candidate) connectRelayStream(candidate);
+    else setDialogStatus('Enter a Channel ID or click Generate Stream Key first.', true);
+  });
+  $('connect-relay-btn').addEventListener('click', () => {
+    connectRelayStream($('stream-channel-input').value);
+  });
+  $('gen-key-btn').addEventListener('click', () => {
+    generateStreamKey().catch((e) => setDialogStatus(e.message, true));
+  });
+  $('test-pulse-btn').addEventListener('click', () => {
+    sendTestPulse();
+  });
+  $('connect-custom-btn').addEventListener('click', () => {
+    connectCustomStream($('custom-url-input').value, $('custom-transport').value, $('custom-token-input').value.trim());
+  });
+
+  /* ── Modern Web Guidance: Native <dialog> & Copy Fallbacks ── */
+  const streamDialog = $('stream-dialog');
+  if (streamDialog && !('commandForElement' in HTMLButtonElement.prototype)) {
+    document.querySelectorAll('button[command="show-modal"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.getAttribute('commandfor'));
+        if (target && typeof target.showModal === 'function') target.showModal();
+      });
+    });
+  }
+  if (streamDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e, dialog) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    streamDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, streamDialog); });
+    streamDialog.addEventListener('pointerup', (e) => {
+      if (pressedOutside && outside(e, streamDialog)) streamDialog.close();
+    });
+  }
+
+  const copyTimers = new WeakMap();
+  let lastCopyAnnouncement = '';
+
+  function legacyCopy(text) {
+    const previousFocus = document.activeElement;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.remove();
+      previousFocus?.focus?.({ preventScroll: true });
+    }
+  }
+
+  function reportCopy(button, ok) {
+    const tip = button.nextElementSibling;
+    if (!tip) return;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    let message = ok ? 'Copied' : 'Copy failed';
+    if (message === lastCopyAnnouncement) message += '\u00A0';
+    lastCopyAnnouncement = message;
+    tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    requestAnimationFrame(() => { tip.textContent = message; });
+    copyTimers.set(button, setTimeout(() => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      tip.textContent = '';
+    }, 2000));
+  }
+
+  async function performCopy(button, target) {
+    const text = target.matches('input, textarea') ? target.value : target.innerText.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopy(button, true);
+    } catch {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener('command', (event) => {
+      if (event.command === '--copy') performCopy(event.source, event.target);
+    }, true);
+  } else {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const button = event.target.closest('button[command="--copy"]');
+      if (!button) return;
+      const target = document.getElementById(button.getAttribute('commandfor'));
+      if (target) performCopy(button, target);
+    });
+  }
+
+  /* ── Boot Loop (50 ms sampler + 250 ms browser HUD render) ── */
+  setInterval(() => {
+    browserTracker.tick();
+  }, 50);
+
+  setInterval(() => {
+    if (activeMode === 'browser') {
+      render(browserTracker.snapshot());
+    }
+  }, 250);
+
+  const initSource = urlParams.get('source');
+  const initChannel = urlParams.get('channel') || '';
+  if (initSource === 'stream' && CHANNEL_RE.test(initChannel.trim().toLowerCase())) {
+    connectRelayStream(initChannel);
+  } else {
+    switchToBrowser();
+  }
+})();
+
+</script>
+</body>
+</html>

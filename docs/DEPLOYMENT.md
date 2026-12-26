@@ -7,7 +7,7 @@ The example uses a separate site named `MouseTrail` on port **18088**.
 
 ### Step 1 — Download the kit
 
-Open the [release page](https://github.com/wo4py8w4y/MouseTrail/releases/tag/v1.1.0-preview).
+Open the [release page](https://github.com/wo4py8w4y/MouseTrail/releases/tag/v2.0.0-preview).
 Download **MouseTrail-IIS.zip** into your **Downloads** folder.
 
 ### Step 2 — Unblock the ZIP

@@ -1,0 +1,8 @@
+.git/
+.env*
+test/
+scripts/
+*.map
+mousetrail-google-sites-embed.html
+.firebaserc
+node_modules/.cache/

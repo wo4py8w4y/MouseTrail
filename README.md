@@ -7,8 +7,8 @@ colour themes, and a browser dashboard. Your tracking data stays on your PC.
 
 ## Option 1 — Run MouseTrail
 
-1. Open the [download page](https://github.com/wo4py8w4y/MouseTrail/releases/tag/v1.1.0-preview).
-2. Download **MouseTrail-Windows-v1.1.zip**.
+1. Open the [download page](https://github.com/wo4py8w4y/MouseTrail/releases/tag/v2.0.0-preview).
+2. Download **MouseTrail-Windows-v2.0.zip**.
 3. Right-click the downloaded ZIP and select **Properties**.
 4. If **Unblock** appears, select it and click **OK**.
 5. Right-click the ZIP and select **Extract All**. Choose a folder you want to keep.
@@ -29,13 +29,26 @@ To calibrate distance, enter your screen PPI in **Screen calibration** and click
 
 Use this option to let people install MouseTrail from your own website.
 
-1. Download **MouseTrail-IIS.zip** from the [download page](https://github.com/wo4py8w4y/MouseTrail/releases/tag/v1.1.0-preview).
+1. Download **MouseTrail-IIS.zip** from the [download page](https://github.com/wo4py8w4y/MouseTrail/releases/tag/v2.0.0-preview).
 2. Follow [the numbered IIS setup steps](docs/DEPLOYMENT.md#1-set-up-a-local-iis-download-site).
 3. Open the installation page created by the script.
 4. Click **Install MouseTrail for Windows**.
 
 The guide covers downloading, unblocking, extracting, opening the correct admin
 PowerShell window, copying the setup command, and checking the result.
+
+## Live Web HUD & Google Sites Embed
+
+Try the live Cyberpunk Telemetry Matrix HUD in your browser at
+[mousedistance.cloud.run](https://mousedistance.cloud.run/) (add `/?embed=1` for
+Google Sites **Full page embed**). To stream live telemetry from Windows
+**MouseTrail.exe** into the hosted HUD or a Google Site:
+
+1. Open [mousedistance.cloud.run](https://mousedistance.cloud.run/) and select **Data Stream → Generate Stream Key**.
+2. Run the copied `deploy/Stream-MouseTrail.ps1` command in Windows PowerShell while `MouseTrail.exe` is running.
+3. Use the generated `https://mousedistance.cloud.run/?source=stream&channel=<channelId>&embed=1` URL in Google Sites.
+
+The standalone source and single-file embed builder live under `web/`.
 
 ## Install the browser shortcut
 

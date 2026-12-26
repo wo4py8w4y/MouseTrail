@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — Preview
 
+- Added a hosted, Google-Sites-embeddable live Web HUD (`https://mousedistance.cloud.run`)
+  with a zero-dependency Node.js HTTPS/SSE incoming data stream relay (`web/`),
+  standalone single-file embed builder (`web/scripts/build-embed.mjs`), and
+  Windows PowerShell 5.1 stream bridge (`deploy/Stream-MouseTrail.ps1`).
 - Redesigned the dashboard, offline page, app icons, and ClickOnce landing page
   in a Cyberpunk Telemetry Matrix HUD aesthetic with five colour themes
   (Cyberpunk Matrix default, Amber Overdrive, Cryo Lab, Synthwave Violet, and

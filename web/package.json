@@ -1,0 +1,12 @@
+{
+  "name": "mousetrail-web",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.mjs",
+    "build:embed": "node scripts/build-embed.mjs"
+  },
+  "dependencies": {}
+}

@@ -15,6 +15,14 @@ on:
         description: "Mark release as prerelease"
         type: boolean
         default: true
+      r2_public_url:
+        description: "Optional override for Cloudflare R2 public ClickOnce URL"
+        required: false
+        default: ""
+      r2_prefix:
+        description: "Optional object key prefix inside the R2 bucket"
+        required: false
+        default: ""
   push:
     tags:
       - "v*"
@@ -209,6 +217,75 @@ jobs:
             Write-Host "$name ($size bytes) sha256=$hash"
           }
 
+      - name: Publish ClickOnce site to Cloudflare R2 (when configured)
+        id: r2
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ github.event.inputs.r2_public_url || secrets.R2_PUBLIC_URL || vars.R2_PUBLIC_URL }}
+          R2_PREFIX: ${{ github.event.inputs.r2_prefix || secrets.R2_PREFIX || vars.R2_PREFIX }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $missing = @()
+          foreach ($name in @('R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_PUBLIC_URL')) {
+            $val = [Environment]::GetEnvironmentVariable($name)
+            if ([string]::IsNullOrWhiteSpace($val)) { $missing += $name }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Host "Skipping Cloudflare R2 publish. Missing configuration: $($missing -join ', ')"
+            Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "r2_published=false"
+            exit 0
+          }
+
+          $r2Url = $env:R2_PUBLIC_URL.Trim().TrimEnd('/')
+          $r2Prefix = if ($env:R2_PREFIX) { $env:R2_PREFIX.Trim().Trim('/') } else { '' }
+          $siteR2 = Join-Path (Get-Location).Path 'deploy\site-r2'
+          if (Test-Path -LiteralPath $siteR2) { Remove-Item -LiteralPath $siteR2 -Recurse -Force }
+
+          Write-Host "Publishing ClickOnce $($env:RELEASE_VERSION) anchored to $r2Url ..."
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\Publish-MouseTrail.ps1 `
+            -Version $env:RELEASE_VERSION `
+            -PayloadPath .\deploy\payload `
+            -OutputPath $siteR2 `
+            -PublicUrl $r2Url
+
+          $uploadArgs = @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass',
+            '-File', '.\deploy\Upload-MouseTrailR2.ps1',
+            '-SitePath', $siteR2,
+            '-AccountId', $env:R2_ACCOUNT_ID,
+            '-Bucket', $env:R2_BUCKET,
+            '-AccessKeyId', $env:R2_ACCESS_KEY_ID,
+            '-SecretAccessKey', $env:R2_SECRET_ACCESS_KEY
+          )
+          if (-not [string]::IsNullOrWhiteSpace($r2Prefix)) {
+            $uploadArgs += @('-KeyPrefix', $r2Prefix)
+          }
+          & powershell.exe @uploadArgs
+          if ($LASTEXITCODE -ne 0) { throw "Cloudflare R2 upload failed with exit code $LASTEXITCODE." }
+
+          $manifestUrl = "$r2Url/MouseTrail.application"
+          Write-Host "Verifying $manifestUrl ..."
+          $check = Invoke-WebRequest -UseBasicParsing -Uri $manifestUrl -TimeoutSec 30
+          if ([int]$check.StatusCode -ne 200) {
+            throw "R2 smoke test failed with HTTP $($check.StatusCode)."
+          }
+          $ct = [string]$check.Headers['Content-Type']
+          if ($ct -notmatch 'application/x-ms-application') {
+            throw "Unexpected Content-Type for MouseTrail.application: '$ct' (expected application/x-ms-application)."
+          }
+          $bodyText = if ($check.Content -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($check.Content) } else { [string]$check.Content }
+          if ($bodyText -notmatch [regex]::Escape("version=`"$($env:RELEASE_VERSION)`"")) {
+            throw "Uploaded MouseTrail.application did not contain expected version '$($env:RELEASE_VERSION)'."
+          }
+
+          Write-Host "Verified Cloudflare R2 ClickOnce endpoint at $manifestUrl"
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "r2_published=true"
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "r2_url=$r2Url"
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -217,9 +294,24 @@ jobs:
           RELEASE_TITLE: ${{ steps.meta.outputs.title }}
           IS_PRERELEASE: ${{ steps.meta.outputs.prerelease }}
           WIN_ZIP_NAME: ${{ steps.meta.outputs.win_zip_name }}
+          R2_PUBLISHED: ${{ steps.r2.outputs.r2_published }}
+          R2_URL: ${{ steps.r2.outputs.r2_url }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $notes = @(
+          $notes = @()
+          if ($env:R2_PUBLISHED -eq 'true' -and -not [string]::IsNullOrWhiteSpace($env:R2_URL)) {
+            $r2Root = $env:R2_URL.Trim().TrimEnd('/')
+            $notes += @(
+              "## Direct Windows ClickOnce Install (Cloudflare R2)",
+              "",
+              "- **Install page:** $r2Root/",
+              "- **Direct installer:** $r2Root/MouseTrail.application",
+              "",
+              "Open the install page in Microsoft Edge (or download and open ``MouseTrail.application``) to install with automatic startup update checks.",
+              ""
+            )
+          }
+          $notes += @(
             "Updated MouseTrail preview package featuring the Cyberpunk Telemetry Matrix HUD v2.0 redesign, refreshed IIS/ClickOnce ``$($env:RELEASE_VERSION)`` deployment site, standalone Windows x64 executable, and live web/Google Sites streaming bridge.",
             "",
             "## Included",

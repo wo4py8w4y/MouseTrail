@@ -2,6 +2,7 @@
 **/obj/
 deploy/payload/
 deploy/site/
+deploy/site-r2/
 deploy/tools/
 *.zip
 *.pfx

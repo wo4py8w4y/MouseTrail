@@ -90,6 +90,7 @@ or organisation policy may still restrict installation.
 ## More instructions
 
 - [Step-by-step IIS setup, certificates and updates](docs/DEPLOYMENT.md)
+- [Cloudflare R2 ClickOnce hosting and automated uploads](docs/CLOUDFLARE-R2.md)
 - [Detailed deployment reference](docs/DEPLOYMENT-REFERENCE.md)
 - [Run the Pester validation tests](docs/TESTING.md)
 - [Verification results](docs/VALIDATION.md)
